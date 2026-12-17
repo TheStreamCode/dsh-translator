@@ -1,0 +1,6 @@
+- insert:
+    - id: dsh-translator
+      name: '@local/dsh-translator'
+      config:
+        maxHistory: 20
+        maxTextChars: 20000

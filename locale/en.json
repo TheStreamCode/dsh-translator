@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Translator",
+    "description": "Instant English-Italian translation chat in its own sidebar page. Open Translator from the sidebar; each message is translated on its own by your active default chat model, called directly through the plugin with no agent preset, tools, or session log. History keeps the latest completed translations in Host memory and overwrites the oldest; Clear empties it. Text is sent to the configured model provider. Turning the plugin off removes the page and clears the history."
+  }
+}
