@@ -67,7 +67,8 @@ const ctx = {
   },
 }
 mod.apply(ctx, { maxHistory: 2, maxTextChars: 100 })
-assert.equal(routes.size, 2)
+assert.equal(routes.size, 3)
+assert.ok(routes.has('/api/dsh-translator/languages'))
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1')
@@ -77,7 +78,10 @@ const server = http.createServer((req, res) => {
     res.end('missing')
     return
   }
-  Promise.resolve(route.handler(req, res)).catch((error) => {
+  const peer = req.headers['x-test-principal'] === 'guest'
+    ? { principal: { kind: 'guest' } }
+    : { principal: { kind: 'owner' } }
+  Promise.resolve(route.handler(req, res, peer)).catch((error) => {
     res.writeHead(500)
     res.end(String(error))
   })
@@ -95,6 +99,46 @@ let res = await fetch(`${base}/history`)
 assert.equal(res.status, 200)
 assert.deepEqual(await res.json(), { ok: true, maxHistory: 2, history: [] })
 
+res = await fetch(`${base}/languages`, { headers: { 'x-test-principal': 'guest' } })
+assert.equal(res.status, 403)
+assert.equal((await res.json()).error, 'owner-only')
+res = await fetch(`${base}/history`, { headers: { 'x-test-principal': 'guest' } })
+assert.equal(res.status, 403)
+res = await fetch(`${base}/translate`, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', 'x-test-principal': 'guest' },
+  body: JSON.stringify({ text: 'Hello' }),
+})
+assert.equal(res.status, 403)
+assert.equal(prepareCalls.length, 0, 'a non-owner cannot consume the model route')
+
+res = await fetch(`${base}/languages`)
+assert.equal(res.status, 200)
+const catalog = await res.json()
+assert.equal(catalog.ok, true)
+assert.deepEqual(catalog.defaults, { from: 'zh', to: 'en' })
+assert.ok(catalog.languages.length >= 180, 'catalog covers every ISO 639-1 language and common extras')
+assert.equal(catalog.languages.find((language) => language.code === 'zh')?.name, 'Chinese')
+assert.equal(catalog.languages.find((language) => language.code === 'en')?.name, 'English')
+assert.equal(catalog.languages.find((language) => language.code === 'tl')?.name, 'Tagalog')
+assert.equal(catalog.languages.find((language) => language.code === 'fil')?.name, 'Filipino')
+assert.equal(catalog.languages.find((language) => language.code === 'yue')?.name, 'Cantonese')
+assert.equal(new Set(catalog.languages.map((language) => language.code)).size, catalog.languages.length)
+res = await fetch(`${base}/languages`, { method: 'POST' })
+assert.equal(res.status, 405)
+
+for (const body of [
+  { text: 'Hello', from: 'xx', to: 'en' },
+  { text: 'Hello', from: 'zh', to: 'xx' },
+  { text: 'Hello', from: 'en', to: 'en' },
+]) {
+  res = await fetch(`${base}/translate`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  })
+  assert.equal(res.status, 400)
+}
+assert.equal(prepareCalls.length, 0, 'invalid language pairs never reach the model')
+
 res = await fetch(`${base}/translate`, {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
@@ -107,6 +151,8 @@ assert.deepEqual(events.slice(0, 2), [{ type: 'delta', text: 'Ciao' }, { type: '
 assert.equal(events[2].type, 'done')
 assert.equal(events[2].exchange.translation, 'Ciao mondo')
 assert.equal(events[2].exchange.source, 'Hello')
+assert.equal(events[2].exchange.from, 'zh')
+assert.equal(events[2].exchange.to, 'en')
 assert.equal(events[2].maxHistory, 2)
 assert.equal(prepareCalls[0].provider, 'opencode-go')
 assert.equal(prepareCalls[0].model, 'deepseek-v4.1-flash')
@@ -114,7 +160,8 @@ assert.equal(lastStreamOptions.reasoningEffort, 'low')
 assert.equal(lastStreamOptions.provider, 'opencode-go')
 assert.equal(lastStreamOptions.messages.length, 1)
 assert.equal(lastStreamOptions.messages[0].role, 'user')
-assert.match(lastStreamOptions.system, /bidirectional English-Italian translation engine/)
+assert.match(lastStreamOptions.system, /translating from Chinese \(zh\) into English \(en\)/)
+assert.match(lastStreamOptions.system, /For every user message, translate the whole text into English\./)
 assert.match(lastStreamOptions.system, /Return the translation only/)
 assert.equal(lastStreamOptions.tools, undefined)
 assert.equal(typeof lastStreamOptions.sessionId, 'string')
@@ -123,6 +170,21 @@ res = await fetch(`${base}/history`)
 let hist = await res.json()
 assert.equal(hist.history.length, 1)
 const firstId = hist.history[0].id
+assert.equal(hist.history[0].from, 'zh')
+assert.equal(hist.history[0].to, 'en')
+
+res = await fetch(`${base}/translate`, {
+  method: 'POST', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ text: 'Buongiorno', from: 'it', to: 'ja' }),
+})
+assert.equal(res.status, 200)
+events = await readEvents(res)
+assert.equal(events.at(-1).type, 'done')
+assert.equal(events.at(-1).exchange.from, 'it')
+assert.equal(events.at(-1).exchange.to, 'ja')
+assert.match(lastStreamOptions.system, /translating from Italian \(it\) into Japanese \(ja\)/)
+assert.match(lastStreamOptions.system, /no label such as "Japanese:"/)
+assert.equal(lastStreamOptions.messages[0].content[0].text, 'Buongiorno')
 
 for (const text of ['Second', 'Third']) {
   res = await fetch(`${base}/translate`, {

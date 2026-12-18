@@ -2,16 +2,30 @@ window.__ModuleLoader__.load({
   id: '@local/dsh-translator',
   factory(require) {
     const React = require('react')
-    const { useCallback, useEffect, useLayoutEffect, useRef, useState } = React
+    const { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } = React
     const h = React.createElement
 
     const API_BASE = 'api/dsh-translator'
+    const DEFAULT_FROM = 'zh'
+    const DEFAULT_TO = 'en'
+    const FALLBACK_LANGUAGES = Object.freeze([
+      Object.freeze({ code: 'zh', name: 'Chinese' }),
+      Object.freeze({ code: 'en', name: 'English' }),
+    ])
 
     function apiUrl(endpoint) {
       try {
         return new URL(`${API_BASE}/${endpoint}`, document.baseURI).toString()
       } catch {
         return `/${API_BASE}/${endpoint}`
+      }
+    }
+
+    function normalizeSearch(value) {
+      try {
+        return String(value).normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase()
+      } catch {
+        return String(value).toLowerCase()
       }
     }
 
@@ -35,7 +49,7 @@ window.__ModuleLoader__.load({
 .dt-header {
   flex: none;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   width: 100%;
@@ -43,9 +57,101 @@ window.__ModuleLoader__.load({
   margin: 0 auto;
   padding: 26px 32px 14px;
 }
-.dt-header-title { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.dt-header-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
 .dt-title { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
-.dt-subtitle { color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 500; letter-spacing: 0.055em; white-space: nowrap; }
+.dt-language-pair { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 1px; min-width: 0; }
+.dt-language-wrap { position: relative; display: inline-flex; min-width: 0; }
+.dt-language {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 230px;
+  padding: 4px 7px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+.dt-language:hover, .dt-language[aria-expanded='true'] { background: var(--dsw-alias-interactive-bg-hover); }
+.dt-language-caret { flex: none; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1; }
+.dt-swap {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .15s ease, background-color .15s ease;
+}
+.dt-swap:hover:not(:disabled) { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-hover); }
+.dt-swap:disabled { opacity: .35; cursor: default; }
+.dt-picker {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-width: calc(100vw - 36px);
+  overflow: hidden;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1);
+}
+.dt-picker-right { left: auto; right: 0; }
+.dt-picker-backdrop { position: fixed; inset: 0; z-index: 39; background: transparent; }
+.dt-picker-search {
+  width: 100%;
+  flex: none;
+  padding: 11px 13px;
+  border: none;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+.dt-picker-search::placeholder { color: var(--dsw-alias-label-secondary); }
+.dt-picker-list { margin: 0; padding: 5px; list-style: none; max-height: 292px; overflow-y: auto; }
+.dt-language-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.dt-language-option.active { background: var(--dsw-alias-interactive-bg-hover); }
+.dt-language-option[aria-selected='true'] .dt-language-code { color: var(--dsw-alias-state-business-primary); }
+.dt-language-code { flex: none; color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.dt-picker-empty { margin: 0; padding: 16px 13px; color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
 .dt-header-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 .dt-count { padding-right: 6px; color: var(--dsw-alias-label-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
 .dt-clear, .dt-copy, .dt-retry {
@@ -59,7 +165,8 @@ window.__ModuleLoader__.load({
 }
 .dt-clear { font-size: 12.5px; padding: 5px 10px; }
 .dt-clear:hover, .dt-copy:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-hover); }
-.dt-clear:focus-visible, .dt-copy:focus-visible, .dt-retry:focus-visible, .dt-send:focus-visible {
+.dt-clear:focus-visible, .dt-copy:focus-visible, .dt-retry:focus-visible, .dt-send:focus-visible,
+.dt-language:focus-visible, .dt-swap:focus-visible, .dt-language-option:focus-visible, .dt-picker-search:focus-visible {
   outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: 2px;
 }
@@ -74,6 +181,7 @@ window.__ModuleLoader__.load({
   padding: 14px 32px 36px;
 }
 .dt-exchange { display: flex; flex-direction: column; gap: 10px; }
+.dt-exchange-direction { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.4; }
 .dt-source {
   margin: 0;
   color: var(--dsw-alias-label-secondary);
@@ -204,17 +312,20 @@ window.__ModuleLoader__.load({
   .dt-column { gap: 28px; padding: 10px 16px 28px; }
   .dt-translation { font-size: 19px; }
   .dt-composer-wrap { padding: 0 16px 14px; }
-  .dt-subtitle { display: none; }
+  .dt-header { flex-wrap: wrap; row-gap: 10px; }
+  .dt-header-title { flex-basis: 100%; }
+  .dt-header-actions { margin-left: auto; }
   [data-platform='darwin'] .dt-header { padding-top: calc(18px + var(--dsh-frame-top-clearance, 0px)); }
 }
 @media (pointer: coarse) {
   .dt-input { font-size: 16px; }
   .dt-send { width: 40px; height: 40px; }
+  .dt-language, .dt-swap { min-height: 36px; }
   .dt-clear, .dt-copy, .dt-retry { min-height: 36px; padding-top: 8px; padding-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dt-caret { animation: none; }
-  .dt-send, .dt-clear, .dt-copy, .dt-retry, .dt-composer { transition: none; }
+  .dt-send, .dt-clear, .dt-copy, .dt-retry, .dt-composer, .dt-language, .dt-swap { transition: none; }
 }
 `
 
@@ -249,25 +360,126 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function EmptyState() {
-      return h('div', { className: 'dt-empty' },
-        h('div', { className: 'dt-emblem', 'aria-hidden': true },
-          h('span', { className: 'dt-emblem-lead' }, 'EN'),
-          h('svg', {
-            className: 'dt-emblem-arrow', viewBox: '0 0 72 24', fill: 'none', stroke: 'currentColor',
-            strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
-          }, h('path', { d: 'M6 12h60M13 5 6 12l7 7M59 5l7 7-7 7' })),
-          h('span', { className: 'dt-emblem-trail' }, 'IT'),
+    function LanguagePicker({ side, currentCode, languages, onChoose, onClose }) {
+      const [query, setQuery] = useState('')
+      const initialIndex = languages.findIndex((language) => language.code === currentCode)
+      const [activeIndex, setActiveIndex] = useState(initialIndex >= 0 ? initialIndex : 0)
+      const searchRef = useRef(null)
+      const listRef = useRef(null)
+      const normalizedQuery = normalizeSearch(query.trim())
+      const filtered = languages.filter((language) => (
+        normalizedQuery.length === 0
+        || normalizeSearch(language.name).includes(normalizedQuery)
+        || language.code.toLowerCase().includes(normalizedQuery)
+      ))
+      const active = activeIndex >= 0 && activeIndex < filtered.length
+        ? activeIndex
+        : (filtered.length > 0 ? 0 : -1)
+
+      useEffect(() => {
+        try { searchRef.current?.focus() } catch { /* The picker may have closed. */ }
+      }, [])
+
+      useEffect(() => {
+        const el = listRef.current?.querySelector('[data-active="true"]')
+        if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' })
+      }, [active, query])
+
+      const changeQuery = useCallback((event) => {
+        setQuery(event.target.value)
+        setActiveIndex(0)
+      }, [])
+
+      const onKeyDown = useCallback((event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          onClose()
+          return
+        }
+        if (filtered.length === 0) return
+        if (event.key === 'ArrowDown') {
+          event.preventDefault()
+          setActiveIndex((active + 1) % filtered.length)
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault()
+          setActiveIndex((active - 1 + filtered.length) % filtered.length)
+        } else if (event.key === 'Enter') {
+          event.preventDefault()
+          if (filtered[active]) onChoose(filtered[active])
+        }
+      }, [active, filtered, onChoose, onClose])
+
+      return h('div', { className: 'dt-picker-layer' },
+        h('div', { className: 'dt-picker-backdrop', onClick: onClose }),
+        h('div', {
+          className: `dt-picker${side === 'to' ? ' dt-picker-right' : ''}`,
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': `Choose ${side === 'from' ? 'input' : 'output'} language`,
+        },
+          h('input', {
+            ref: searchRef,
+            className: 'dt-picker-search',
+            type: 'search',
+            value: query,
+            onChange: changeQuery,
+            onKeyDown,
+            placeholder: 'Search languages',
+            'aria-label': 'Search languages',
+            'aria-controls': 'dt-language-listbox',
+            'aria-activedescendant': active >= 0 ? `dt-language-option-${active}` : undefined,
+            autoComplete: 'off',
+            spellCheck: false,
+          }),
+          h('div', {
+            ref: listRef,
+            id: 'dt-language-listbox',
+            className: 'dt-picker-list',
+            role: 'listbox',
+            'aria-label': 'Languages',
+          },
+            filtered.length === 0
+              ? h('p', { className: 'dt-picker-empty' }, `No language matches "${query.trim()}".`)
+              : filtered.map((language, index) => h('button', {
+                  key: language.code,
+                  id: `dt-language-option-${index}`,
+                  type: 'button',
+                  role: 'option',
+                  tabIndex: -1,
+                  'aria-selected': language.code === currentCode,
+                  'data-active': index === active ? 'true' : 'false',
+                  className: `dt-language-option${index === active ? ' active' : ''}`,
+                  onMouseEnter: () => setActiveIndex(index),
+                  onClick: () => onChoose(language),
+                },
+                  h('span', null, language.name),
+                  h('span', { className: 'dt-language-code' }, language.code.toUpperCase()),
+                )),
+          ),
         ),
-        h('p', { className: 'dt-empty-title' }, 'Type in English or Italian.'),
-        h('p', { className: 'dt-empty-text' }, 'The translation appears here. Each message is translated on its own.'),
       )
     }
 
-    function Exchange({ item, copied, onCopy, onRetry, retryDisabled }) {
+    function EmptyState({ sourceLanguage, targetLanguage }) {
+      return h('div', { className: 'dt-empty' },
+        h('div', { className: 'dt-emblem', 'aria-hidden': true },
+          h('span', { className: 'dt-emblem-lead' }, sourceLanguage.code.toUpperCase()),
+          h('svg', {
+            className: 'dt-emblem-arrow', viewBox: '0 0 72 24', fill: 'none', stroke: 'currentColor',
+            strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
+          }, h('path', { d: 'M6 12h60M59 5l7 7-7 7' })),
+          h('span', { className: 'dt-emblem-trail' }, targetLanguage.code.toUpperCase()),
+        ),
+        h('p', { className: 'dt-empty-title' }, `Type in ${sourceLanguage.name}.`),
+        h('p', { className: 'dt-empty-text' }, `The ${targetLanguage.name} translation appears here. Each message is translated on its own.`),
+      )
+    }
+
+    function Exchange({ item, copied, onCopy, onRetry, retryDisabled, languageName }) {
       const streaming = item.status === 'streaming'
       const failed = item.status === 'error'
       return h('article', { className: 'dt-exchange', 'aria-busy': streaming ? 'true' : undefined },
+        h('p', { className: 'dt-exchange-direction' }, `${languageName(item.from)} \u2192 ${languageName(item.to)}`),
         h('p', { className: 'dt-source' }, item.source),
         failed
           ? h('div', { className: 'dt-error', role: 'alert' },
@@ -276,7 +488,7 @@ window.__ModuleLoader__.load({
                 type: 'button',
                 className: 'dt-retry',
                 disabled: retryDisabled === true,
-                onClick: () => onRetry(item.source, item.id),
+                onClick: () => onRetry(item),
               }, 'Try again'),
             )
           : h('div', { className: 'dt-result' },
@@ -303,11 +515,17 @@ window.__ModuleLoader__.load({
       const [activeId, setActiveId] = useState(null)
       const [copiedId, setCopiedId] = useState(null)
       const [announcement, setAnnouncement] = useState('')
+      const [languages, setLanguages] = useState(FALLBACK_LANGUAGES)
+      const [fromCode, setFromCode] = useState(DEFAULT_FROM)
+      const [toCode, setToCode] = useState(DEFAULT_TO)
+      const [pickerSide, setPickerSide] = useState(null)
       const abortRef = useRef(null)
       const abortIntentRef = useRef(null)
       const mountedRef = useRef(true)
       const scrollRef = useRef(null)
       const inputRef = useRef(null)
+      const fromButtonRef = useRef(null)
+      const toButtonRef = useRef(null)
       const stickRef = useRef(true)
       const copyTimerRef = useRef(null)
       const maxHistoryRef = useRef(20)
@@ -325,7 +543,12 @@ window.__ModuleLoader__.load({
               setMaxHistory(data.maxHistory)
             }
             if (!historyTouchedRef.current) {
-              setItems(data.history.map((entry) => ({ ...entry, status: 'done' })))
+                setItems(data.history.map((entry) => ({
+                  ...entry,
+                  status: 'done',
+                  from: typeof entry.from === 'string' ? entry.from : DEFAULT_FROM,
+                  to: typeof entry.to === 'string' ? entry.to : DEFAULT_TO,
+                })))
             }
           })
           .catch(() => {})
@@ -336,6 +559,21 @@ window.__ModuleLoader__.load({
           abortRef.current?.abort()
           if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
         }
+      }, [])
+
+      useEffect(() => {
+        let alive = true
+        fetch(apiUrl('languages'), { headers: { accept: 'application/json' } })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((data) => {
+            if (!alive || !data || data.ok !== true || !Array.isArray(data.languages)) return
+            const clean = data.languages
+              .filter((language) => language && typeof language.code === 'string' && typeof language.name === 'string')
+              .map((language) => ({ code: language.code, name: language.name }))
+            if (clean.length > 0) setLanguages(clean)
+          })
+          .catch(() => {})
+        return () => { alive = false }
       }, [])
 
       useLayoutEffect(() => {
@@ -357,7 +595,13 @@ window.__ModuleLoader__.load({
         stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
       }, [])
 
-      const send = useCallback(async (rawText) => {
+      const languageByCode = useMemo(() => new Map(languages.map((language) => [language.code, language])), [languages])
+      const pickerLanguages = useMemo(() => [...languages].sort((a, b) => a.name.localeCompare(b.name, 'en')), [languages])
+      const languageName = useCallback((code) => languageByCode.get(code)?.name ?? String(code ?? '').toUpperCase(), [languageByCode])
+      const sourceLanguage = languageByCode.get(fromCode) ?? { code: fromCode, name: fromCode.toUpperCase() }
+      const targetLanguage = languageByCode.get(toCode) ?? { code: toCode, name: toCode.toUpperCase() }
+
+      const send = useCallback(async (rawText, sourceCode, targetCode) => {
         const text = typeof rawText === 'string' ? rawText : ''
         if (text.trim().length === 0 || abortRef.current !== null) return
         historyTouchedRef.current = true
@@ -371,12 +615,13 @@ window.__ModuleLoader__.load({
         setDraft('')
         setItems((previous) => [...previous, {
           id, source: text, translation: '', createdAt: Date.now(), status: 'streaming',
+          from: sourceCode, to: targetCode,
         }])
         try {
           const response = await fetch(apiUrl('translate'), {
             method: 'POST',
             headers: { 'content-type': 'application/json', accept: 'application/x-ndjson' },
-            body: JSON.stringify({ text }),
+            body: JSON.stringify({ text, from: sourceCode, to: targetCode }),
             signal: controller.signal,
           })
           if (!response.ok || response.body === null) {
@@ -435,6 +680,8 @@ window.__ModuleLoader__.load({
                             translation: exchange.translation,
                             createdAt: exchange.createdAt,
                             status: 'done',
+                            from: typeof exchange.from === 'string' ? exchange.from : sourceCode,
+                            to: typeof exchange.to === 'string' ? exchange.to : targetCode,
                           }
                         : item
                     ))
@@ -485,14 +732,55 @@ window.__ModuleLoader__.load({
         }
       }, [])
 
-      const retry = useCallback((source, errorId) => {
-        setItems((previous) => previous.filter((item) => item.id !== errorId))
+      const retry = useCallback((item) => {
+        setItems((previous) => previous.filter((entry) => entry.id !== item.id))
         setAnnouncement('')
         window.requestAnimationFrame(() => {
           try { inputRef.current?.focus() } catch { /* The page may have unmounted. */ }
         })
-        void send(source)
+        void send(item.source, item.from ?? DEFAULT_FROM, item.to ?? DEFAULT_TO)
       }, [send])
+
+      const finishPicker = useCallback((side) => {
+        setPickerSide(null)
+        window.requestAnimationFrame(() => {
+          const target = side === 'from' ? fromButtonRef.current : toButtonRef.current
+          try { target?.focus() } catch { /* The page may have unmounted. */ }
+        })
+      }, [])
+
+      const openPicker = useCallback((side) => setPickerSide(side), [])
+
+      const chooseLanguage = useCallback((side, language) => {
+        if (!language || typeof language.code !== 'string') return
+        if (side === 'from') {
+          if (language.code === toCode) {
+            setFromCode(toCode)
+            setToCode(fromCode)
+            setAnnouncement(`Languages swapped: ${language.name} \u2192 ${languageName(fromCode)}.`)
+          } else {
+            setFromCode(language.code)
+            setAnnouncement(`Input language: ${language.name}.`)
+          }
+        } else if (language.code === fromCode) {
+          setFromCode(toCode)
+          setToCode(fromCode)
+          setAnnouncement(`Languages swapped: ${languageName(toCode)} \u2192 ${language.name}.`)
+        } else {
+          setToCode(language.code)
+          setAnnouncement(`Output language: ${language.name}.`)
+        }
+        finishPicker(side)
+      }, [finishPicker, fromCode, languageName, toCode])
+
+      const swapLanguages = useCallback(() => {
+        if (fromCode === toCode) return
+        const previousFrom = fromCode
+        const previousTo = toCode
+        setFromCode(previousTo)
+        setToCode(previousFrom)
+        setAnnouncement(`Languages swapped: ${languageName(previousTo)} \u2192 ${languageName(previousFrom)}.`)
+      }, [fromCode, languageName, toCode])
 
       const stop = useCallback(() => {
         if (abortRef.current === null) return
@@ -533,28 +821,63 @@ window.__ModuleLoader__.load({
 
       const submit = useCallback(() => {
         if (abortRef.current !== null) return
-        void send(draft)
-      }, [draft, send])
+        void send(draft, fromCode, toCode)
+      }, [draft, fromCode, send, toCode])
 
       const onChange = useCallback((event) => setDraft(event.target.value), [])
 
       const onKeyDown = useCallback((event) => {
         if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && abortRef.current === null) {
           event.preventDefault()
-          void send(draft)
+          void send(draft, fromCode, toCode)
         }
-      }, [draft, send])
+      }, [draft, fromCode, send, toCode])
 
       const streaming = activeId !== null
       const canSend = draft.trim().length > 0 && !streaming
       const completedCount = items.filter((item) => item.status === 'done').length
+      const languageButton = (side, language, ref) => h('div', { className: 'dt-language-wrap' },
+        h('button', {
+          ref,
+          type: 'button',
+          className: 'dt-language',
+          'aria-haspopup': 'dialog',
+          'aria-expanded': pickerSide === side,
+          'aria-label': `${side === 'from' ? 'Input' : 'Output'} language: ${language.name}. Click to change.`,
+          title: side === 'from' ? 'Change input language' : 'Change output language',
+          onClick: () => openPicker(side),
+        },
+          language.name,
+          h('span', { className: 'dt-language-caret', 'aria-hidden': true }, '\u25BE'),
+        ),
+        pickerSide === side
+          ? h(LanguagePicker, {
+              side,
+              currentCode: side === 'from' ? fromCode : toCode,
+              languages: pickerLanguages,
+              onChoose: (language) => chooseLanguage(side, language),
+              onClose: () => finishPicker(side),
+            })
+          : null,
+      )
 
       return h('section', { className: 'dt-page', 'aria-label': 'Translator' },
         h('style', null, CSS),
         h('header', { className: 'dt-header' },
           h('div', { className: 'dt-header-title' },
             h('h1', { className: 'dt-title' }, 'Translator'),
-            h('span', { className: 'dt-subtitle' }, 'English \u21C4 Italian'),
+            h('div', { className: 'dt-language-pair', role: 'group', 'aria-label': 'Translation languages' },
+              languageButton('from', sourceLanguage, fromButtonRef),
+              h('button', {
+                type: 'button',
+                className: 'dt-swap',
+                title: 'Swap languages',
+                'aria-label': 'Swap input and output languages',
+                disabled: fromCode === toCode,
+                onClick: swapLanguages,
+              }, h('span', { 'aria-hidden': true }, '\u21C4')),
+              languageButton('to', targetLanguage, toButtonRef),
+            ),
           ),
           items.length > 0
             ? h('div', { className: 'dt-header-actions' },
@@ -565,7 +888,7 @@ window.__ModuleLoader__.load({
         ),
         h('div', { className: 'dt-scroll', ref: scrollRef, onScroll: handleScroll },
           items.length === 0
-            ? h(EmptyState)
+            ? h(EmptyState, { sourceLanguage, targetLanguage })
             : h('div', { className: 'dt-column', role: 'log', 'aria-label': 'Translations' },
                 items.map((item) => h(Exchange, {
                   key: item.id,
@@ -574,6 +897,7 @@ window.__ModuleLoader__.load({
                   onCopy: copy,
                   onRetry: retry,
                   retryDisabled: streaming,
+                  languageName,
                 })),
               ),
         ),
@@ -585,7 +909,7 @@ window.__ModuleLoader__.load({
               value: draft,
               onChange,
               onKeyDown,
-              placeholder: 'Write in English or Italian\u2026',
+              placeholder: `Write in ${sourceLanguage.name}\u2026`,
               rows: 1,
               'aria-label': 'Text to translate',
               spellCheck: false,

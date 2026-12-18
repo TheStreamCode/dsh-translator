@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = (file) => readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n')
@@ -40,7 +40,7 @@ for (const [subpath, target] of Object.entries(pkg.exports)) {
 }
 
 const requiredFiles = [
-  'index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'locale/en.json',
+  'index.js', 'client.js', 'lib/languages.js', 'cordis.patch.yml', 'icon.svg', 'locale/en.json',
   'README.md', 'LICENSE', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
   'scripts/check.mjs', 'tests/client.test.mjs', 'tests/host.test.mjs',
   '.github/workflows/ci.yml', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/pull_request_template.md',
@@ -74,6 +74,20 @@ assert.ok(client.includes("id: '@local/dsh-translator'"))
 assert.ok(client.includes("name: 'sidebar.panellist'"))
 assert.ok(client.includes("name: 'main'"))
 assert.ok(!/from ['"]@deepseek-ai\//.test(client), 'no direct Harness package imports')
+
+const languageModule = await import(pathToFileURL(path.join(ROOT, 'lib/languages.js')).href)
+assert.equal(languageModule.DEFAULT_SOURCE_LANGUAGE, 'zh')
+assert.equal(languageModule.DEFAULT_TARGET_LANGUAGE, 'en')
+assert.ok(languageModule.LANGUAGES.length >= 180, 'language catalog covers ISO 639-1 and common extras')
+assert.equal(languageModule.getLanguage('zh')?.name, 'Chinese')
+assert.equal(languageModule.getLanguage('en')?.name, 'English')
+assert.equal(languageModule.getLanguage('tl')?.name, 'Tagalog')
+assert.equal(languageModule.getLanguage('fil')?.name, 'Filipino')
+assert.equal(languageModule.getLanguage('yue')?.name, 'Cantonese')
+assert.equal(new Set(languageModule.LANGUAGES.map((language) => language.code)).size, languageModule.LANGUAGES.length)
+assert.ok(client.includes("const DEFAULT_FROM = 'zh'"))
+assert.ok(client.includes("const DEFAULT_TO = 'en'"))
+assert.ok(client.includes('LanguagePicker'))
 
 const locale = JSON.parse(read('locale/en.json')).meta
 assert.equal(locale.title, 'Translator')

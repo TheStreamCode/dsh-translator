@@ -19,6 +19,7 @@ const React = {
   useLayoutEffect() {},
   useRef(initial) { return { current: initial } },
   useCallback(fn) { return fn },
+  useMemo(fn) { return fn() },
 }
 const plugin = captured.factory((name) => {
   assert.equal(name, 'react')
@@ -49,9 +50,15 @@ assert.equal(iconTree.props.width, 18)
 
 const pageTree = registered[1].component({})
 const serialized = JSON.stringify(pageTree)
-assert.match(serialized, /English .* Italian/)
-assert.match(serialized, /Type in English or Italian\./)
-assert.match(serialized, /Write in English or Italian/)
+assert.match(serialized, /Type in Chinese\./)
+assert.match(serialized, /The English translation appears here\./)
+assert.match(serialized, /Write in Chinese/)
+assert.match(serialized, /Input language: Chinese\. Click to change\./)
+assert.match(serialized, /Output language: English\. Click to change\./)
+assert.match(serialized, /Swap input and output languages/)
+assert.match(serialized, /Translation languages/)
+assert.match(serialized, /"aria-haspopup":"dialog"/)
+assert.equal(serialized.includes('English \\u21C4 Italian'), false)
 assert.match(serialized, /Enter to translate/)
 assert.match(serialized, /aria-label":"Translator"/)
 assert.equal(calls.includes('style'), true)

@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Searchable language picker in the page header for choosing the input and output languages independently, with a swap control and automatic swap on a clash.
+- Catalog of 187 languages: every ISO 639-1 code plus Cantonese, Filipino and Chinese (Traditional).
+- `GET /api/dsh-translator/languages` route returning the catalog and default pair.
+
+### Changed
+
+- Translations now use a pair-specific instruction built from the selected language codes and names; the fixed bidirectional English-Italian prompt was removed.
+- Default direction is now Chinese (`zh`) to English (`en`). `POST /translate` accepts `from` and `to` and rejects unknown or equal codes.
+- History entries record the language pair they were produced in.
+- All Host routes accept only the authenticated owner principal; non-owner Peers receive 403.
+
 ## [1.0.0] - 2026-12-18
 
 ### Added
