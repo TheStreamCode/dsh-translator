@@ -1,0 +1,74 @@
+name: Bug report
+description: Report a problem with Translator on DeepSeek Harness.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue. Please include enough detail to reproduce it in a clean DSH profile.
+        Remove private translated text, session titles, file paths and credentials from screenshots and logs.
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DeepSeek Harness version
+      description: Find this in DSH Settings or the About dialog.
+      placeholder: 0.3.0-rc.4
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: DSH host and operating system
+      options:
+        - Desktop on Windows
+        - Desktop on macOS
+        - Desktop on Linux
+        - Web client
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Active model route
+      description: The provider and model shown in the composer, without any credentials.
+      placeholder: provider/model
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: Describe the visible problem and where it appears in Translator.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Enable Translator in Plugins
+        2. Type a neutral example sentence
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or diagnostics
+      description: Optional. Remove private text and account details before attaching anything.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: I removed private data from any attached screenshots or logs.
+          required: true

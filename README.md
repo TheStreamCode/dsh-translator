@@ -1,6 +1,21 @@
-# Translator
+# Translator: DeepSeek Harness plugin
 
-A DSH plugin that adds a minimal English-Italian translation page to the Web GUI. It replaces the former translation agent preset: there is no preset, Agent, Session, tool registry, or disk persistence.
+[![CI](https://github.com/TheStreamCode/dsh-translator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TheStreamCode/dsh-translator/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe.svg)](LICENSE)
+
+**Translator is an unofficial DeepSeek Harness plugin that adds a minimal English-Italian translation page to the Web GUI.** It replaces the former translation agent preset: there is no preset, Agent, Session, tool registry or disk persistence.
+
+## At a glance
+
+| | |
+| --- | --- |
+| Package | `@local/dsh-translator` 1.0.0 |
+| Distribution | Local plugin bundle in this private, pre-release repository; no npm package yet |
+| Type | DeepSeek Harness Host + Client plugin bundle |
+| Verified with | DSH `0.3.0-rc.3` Desktop on Windows 11 |
+| Runtime dependencies | None |
+| Storage | Host process memory only |
+| Model calls | Active default model provider, through DSH's LLM service |
 
 ## Usage
 
@@ -32,20 +47,37 @@ The row `dsh-translator` in `cordis.patch.yml` accepts:
 
 Invalid values fall back to the default.
 
-## Limits
+## Requirements and compatibility
 
+- DeepSeek Harness `0.3.0-rc.3` (0.3.x); the package declares `engines.dsh: "^0.3.0-rc.3"`.
+- Verified in DSH Desktop on Windows 11. Other hosts and platforms have not been verified.
 - Translation depends on the active default model route being configured and reachable. The model provider receives the submitted text.
-- A translation is not stored in the Session log, so it is never searchable, exported, or synced as part of a conversation.
-- Output is rendered as plain text with preserved whitespace and line breaks.
 
 ## Install
 
-Requires DeepSeek Harness `0.3.0-rc.3` (0.3.x). Install this directory as a local plugin bundle from **Plugins > Add plugin** (or `dsh plugin --profile <profile> add <path-to-checkout>`) and enable it. The **Translator** entry then appears in the sidebar.
+Open **Plugins** in DSH, choose **Add plugin**, and pick this folder from disk. When the plugin manager is available in a DSH session, install the bundle from the absolute path of this folder and enable the `dsh-translator` row it creates. Keep the bundle switched on. There is no npm package, dependency or build step. The **Translator** entry then appears in the sidebar.
+
+## Limits
+
+- A translation is not stored in the Session log, so it is never searchable, exported, or synced as part of a conversation.
+- Output is rendered as plain text with preserved whitespace and line breaks.
+- Model requests can fail or time out; the page shows an inline error with **Try again** and keeps the source text.
 
 ## Development
 
-No dependencies or build step are required. Run the unit and client smoke tests with Node.js 22 or newer:
+Requires Node.js 24. There is nothing to install.
 
 ```sh
-npm test
+node scripts/check.mjs
+node --test
 ```
+
+`npm run validate` runs both. The checks cover the manifest, docs and client registration; the tests cover the Host routes, the model call with mocked responses and the client smoke state. They do not need network access or real credentials. Please also check UI changes in a real DSH client, with the DSH version, operating system and window size in the pull request.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution scope and checks, [CHANGELOG.md](CHANGELOG.md) for release history and [SECURITY.md](SECURITY.md) for private vulnerability reports.
+
+## License
+
+[MIT](LICENSE) © 2026 Michael Gasperini.
+
+This is an unofficial community plugin. It is not affiliated with or endorsed by DeepSeek. DeepSeek and DeepSeek Harness are trademarks of their respective owners.

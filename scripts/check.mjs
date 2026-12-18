@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const read = (file) => readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n')
+const pkg = JSON.parse(read('package.json'))
+const REPO = 'TheStreamCode/dsh-translator'
+
+assert.equal(pkg.name, '@local/dsh-translator')
+assert.match(pkg.version, /^\d+\.\d+\.\d+$/)
+assert.equal(pkg.type, 'module')
+assert.equal(pkg.license, 'MIT')
+assert.equal(pkg.private, true)
+assert.equal(pkg.engines?.dsh, '^0.3.0-rc.3')
+assert.equal(pkg.repository?.url, `git+https://github.com/${REPO}.git`)
+assert.equal(pkg.bugs?.url, `https://github.com/${REPO}/issues`)
+assert.equal(pkg.homepage, `https://github.com/${REPO}#readme`)
+assert.equal(pkg.scripts?.test, 'node --test')
+assert.equal(pkg.scripts?.check, 'node scripts/check.mjs')
+assert.equal(pkg.scripts?.validate, 'node scripts/check.mjs && node --test')
+assert.equal('dependencies' in pkg, false, 'no runtime dependencies')
+assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml')
+assert.equal(pkg.dsh?.client?.platform, 'web')
+assert.equal(pkg.dsh?.client?.immediately, true)
+assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-renderer'))
+assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-layout'))
+assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-sidebar'))
+
+for (const [subpath, target] of Object.entries(pkg.exports)) {
+  if (subpath.includes('*')) {
+    const dir = path.dirname(target)
+    assert.ok(existsSync(path.join(ROOT, dir)), `export directory ${dir}`)
+    assert.ok(readdirSync(path.join(ROOT, dir)).some((name) => name.endsWith('.json')), `export files in ${dir}`)
+  } else {
+    assert.ok(existsSync(path.join(ROOT, target)), `export ${subpath} -> ${target}`)
+  }
+}
+
+const requiredFiles = [
+  'index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'locale/en.json',
+  'README.md', 'LICENSE', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
+  'scripts/check.mjs', 'tests/client.test.mjs', 'tests/host.test.mjs',
+  '.github/workflows/ci.yml', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/pull_request_template.md',
+]
+for (const file of requiredFiles) assert.ok(existsSync(path.join(ROOT, file)), `required file ${file}`)
+for (const entry of pkg.files) {
+  if (entry.includes('*')) {
+    const dir = path.dirname(entry)
+    assert.ok(existsSync(path.join(ROOT, dir)), `packaged directory ${dir}`)
+    assert.ok(readdirSync(path.join(ROOT, dir)).length > 0, `packaged directory ${dir} is not empty`)
+  } else {
+    assert.ok(existsSync(path.join(ROOT, entry)), `packaged entry ${entry}`)
+  }
+}
+
+for (const file of ['index.js', 'client.js', 'scripts/check.mjs', ...readdirSync(path.join(ROOT, 'tests')).map((name) => `tests/${name}`)]) {
+  const check = spawnSync(process.execPath, ['--check', path.join(ROOT, file)], { encoding: 'utf8' })
+  assert.equal(check.status, 0, `${file} syntax: ${check.stderr}`)
+}
+
+const patch = read('cordis.patch.yml')
+assert.match(patch, /^- insert:\s*$/m)
+assert.match(patch, /^\s+- id: dsh-translator\s*$/m)
+assert.match(patch, /^\s+name: '@local\/dsh-translator'\s*$/m)
+assert.match(patch, /^\s+maxHistory: 20\s*$/m)
+assert.match(patch, /^\s+maxTextChars: 20000\s*$/m)
+
+const client = read('client.js')
+assert.equal((client.match(/window\.__ModuleLoader__\.load\(/g) ?? []).length, 1)
+assert.ok(client.includes("id: '@local/dsh-translator'"))
+assert.ok(client.includes("name: 'sidebar.panellist'"))
+assert.ok(client.includes("name: 'main'"))
+assert.ok(!/from ['"]@deepseek-ai\//.test(client), 'no direct Harness package imports')
+
+const locale = JSON.parse(read('locale/en.json')).meta
+assert.equal(locale.title, 'Translator')
+assert.ok(locale.description.length > 40, 'plugin display description is present')
+
+const readme = read('README.md')
+assert.match(readme, /^\[!\[CI\]\(https:\/\/github\.com\/TheStreamCode\/dsh-translator\/actions\/workflows\/ci\.yml\/badge\.svg\?branch=main\)\]\(https:\/\/github\.com\/TheStreamCode\/dsh-translator\/actions\/workflows\/ci\.yml\)$/m)
+assert.match(readme, /^\[!\[License: MIT\]\(https:\/\/img\.shields\.io\/badge\/license-MIT-4d6bfe\.svg\)\]\(LICENSE\)$/m)
+for (const link of ['CONTRIBUTING.md', 'CHANGELOG.md', 'SECURITY.md']) assert.ok(readme.includes(link), `README links ${link}`)
+assert.match(readme, /unofficial community plugin/i)
+
+const workflow = read('.github/workflows/ci.yml')
+assert.match(workflow, /permissions:\s*\n\s+contents: read/)
+assert.match(workflow, /node scripts\/check\.mjs/)
+assert.match(workflow, /node --test/)
+
+const license = read('LICENSE')
+assert.match(license, /^MIT License\n\nCopyright \(c\) 2026 Michael Gasperini\n/)
+
+console.log(`Manifest OK: ${pkg.name}@${pkg.version}, DSH ${pkg.engines.dsh}`)
+console.log(`Checked ${requiredFiles.length} required files and ${pkg.files.length} package entries.`)

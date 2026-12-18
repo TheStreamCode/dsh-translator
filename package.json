@@ -5,6 +5,14 @@
   "type": "module",
   "description": "Instant English-Italian translation chat that calls the active default chat model directly, with a bounded rolling history.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheStreamCode/dsh-translator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TheStreamCode/dsh-translator/issues"
+  },
+  "homepage": "https://github.com/TheStreamCode/dsh-translator#readme",
   "keywords": [
     "deepseek-harness",
     "dsh",
@@ -15,7 +23,9 @@
     "italian"
   ],
   "scripts": {
-    "test": "node test/host.test.mjs && node test/client.test.mjs"
+    "test": "node --test",
+    "check": "node scripts/check.mjs",
+    "validate": "node scripts/check.mjs && node --test"
   },
   "engines": {
     "dsh": "^0.3.0-rc.3"
@@ -33,6 +43,12 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
+    "scripts",
+    "tests",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "LICENSE",
     "README.md"
   ],
   "dsh": {
