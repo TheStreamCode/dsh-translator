@@ -1,6 +1,6 @@
 {
   "name": "@thestreamcode/dsh-translator",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "Multilingual translation chat for DeepSeek Harness with a searchable language picker, streaming results and a bounded rolling history.",
   "license": "MIT",
