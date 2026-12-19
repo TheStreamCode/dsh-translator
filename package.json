@@ -1,6 +1,6 @@
 {
   "name": "@thestreamcode/dsh-translator",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "type": "module",
   "description": "Multilingual translation chat for DeepSeek Harness with a searchable language picker, streaming results and a bounded rolling history.",
   "license": "MIT",
@@ -50,6 +50,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
+    "assets/cover.webp",
     "scripts",
     "tests",
     ".github",

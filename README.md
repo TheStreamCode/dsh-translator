@@ -4,6 +4,8 @@
 [![npm](https://img.shields.io/npm/v/@thestreamcode/dsh-translator)](https://www.npmjs.com/package/@thestreamcode/dsh-translator)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe.svg)](LICENSE)
 
+![Translator cover: a pixel-art whale surrounded by glowing speech bubbles in violet and cyan](assets/cover.webp)
+
 **Translator is an unofficial DeepSeek Harness plugin that adds a minimal multilingual translation page to the Web GUI.** Choose any input and output language from the catalog of 187 languages, type a message, and get a streaming translation from your active default chat model. The default direction is Chinese to English.
 
 It replaces the former translation agent preset: there is no preset, Agent, Session, tool registry or disk persistence.
@@ -12,7 +14,7 @@ It replaces the former translation agent preset: there is no preset, Agent, Sess
 
 | | |
 | --- | --- |
-| Package | `@thestreamcode/dsh-translator` 1.1.1 |
+| Package | `@thestreamcode/dsh-translator` 1.1.2 |
 | Distribution | npm (`@thestreamcode/dsh-translator`), with GitHub and release tarball fallbacks |
 | Type | DeepSeek Harness Host + Client plugin bundle |
 | Verified with | DSH `0.3.0-rc.4` Desktop on Windows 11 |
