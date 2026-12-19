@@ -1,10 +1,10 @@
 {
-  "name": "@local/dsh-translator",
-  "version": "1.0.0",
-  "private": true,
+  "name": "@thestreamcode/dsh-translator",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Instant English-Italian translation chat that calls the active default chat model directly, with a bounded rolling history.",
+  "description": "Multilingual translation chat for DeepSeek Harness with a searchable language picker, streaming results and a bounded rolling history.",
   "license": "MIT",
+  "author": "Michael Gasperini",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TheStreamCode/dsh-translator.git"
@@ -19,6 +19,8 @@
     "dsh-plugin",
     "translation",
     "translator",
+    "multilingual",
+    "chinese",
     "english",
     "italian"
   ],
@@ -28,7 +30,11 @@
     "validate": "node scripts/check.mjs && node --test"
   },
   "engines": {
-    "dsh": "^0.3.0-rc.3"
+    "node": ">=24",
+    "dsh": "^0.3.0-rc.4"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "exports": {
     ".": "./index.js",
@@ -46,6 +52,7 @@
     "icon.svg",
     "scripts",
     "tests",
+    ".github",
     "CONTRIBUTING.md",
     "CHANGELOG.md",
     "SECURITY.md",

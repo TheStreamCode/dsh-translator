@@ -4,10 +4,11 @@ Thanks for helping improve Translator. Bug reports, compatibility updates and fo
 
 ## Scope
 
-Translator is a minimal English-Italian translation page for DeepSeek Harness. Changes should preserve that scope:
+Translator is a minimal multilingual translation page for DeepSeek Harness. Changes should preserve that scope:
 
 - one translation per standalone message, with no conversation context;
-- no extra languages, accounts, tool calls or permanent storage;
+- input and output languages come from the bundled catalog, with Chinese to English as the default pair;
+- no accounts, tool calls or permanent storage; history stays in Host memory;
 - no runtime dependencies, build step or remote assets beyond the active model call;
 - no changes to DSH core files or private DOM selectors.
 
@@ -34,7 +35,7 @@ node --test
 
 ## Releases
 
-The repository is private during preparation. Do not publish a package, push a release tag or change repository visibility without maintainer approval. When a release process is set up, update the version and changelog, run `npm run validate`, then push the release commit and tag.
+Releases are made from `main`. Update the package version and `CHANGELOG.md`, run `npm run validate`, commit, push, then push the matching `vX.Y.Z` tag. A pushed tag runs `.github/workflows/publish.yml`, which validates the tagged tree and publishes the package to npm through GitHub Actions OIDC trusted publishing. No npm token is stored in the repository. Configure the package's trusted publisher for workflow `publish.yml` in repository `TheStreamCode/dsh-translator`; use `npm trust github` or the package settings on npmjs.com if the workflow filename changes. Never move a published tag or reuse a published version. After npm accepts the version, create the GitHub release. DSH users installed from npm get the new version through the built-in **Versions** section.
 
 ## License
 

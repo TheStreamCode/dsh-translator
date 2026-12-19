@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-19
 
 ### Added
 
@@ -16,6 +16,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Default direction is now Chinese (`zh`) to English (`en`). `POST /translate` accepts `from` and `to` and rejects unknown or equal codes.
 - History entries record the language pair they were produced in.
 - All Host routes accept only the authenticated owner principal; non-owner Peers receive 403.
+- The language picker is now keyboard and screen-reader accessible, keeps focus inside its dialog, adapts to narrow viewports, handles right-to-left text, and offers Retry when the language catalog cannot load. Sending is held until initial history loads and a failed clear restores the previous history.
+- The package is published as `@thestreamcode/dsh-translator` with public npm metadata, trusted-publish workflow and registry installation documentation.
 
 ## [1.0.0] - 2026-12-18
 

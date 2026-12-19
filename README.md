@@ -1,6 +1,7 @@
 # Translator: DeepSeek Harness plugin
 
 [![CI](https://github.com/TheStreamCode/dsh-translator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TheStreamCode/dsh-translator/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@thestreamcode/dsh-translator)](https://www.npmjs.com/package/@thestreamcode/dsh-translator)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe.svg)](LICENSE)
 
 **Translator is an unofficial DeepSeek Harness plugin that adds a minimal multilingual translation page to the Web GUI.** Choose any input and output language from the catalog of 187 languages, type a message, and get a streaming translation from your active default chat model. The default direction is Chinese to English.
@@ -11,8 +12,8 @@ It replaces the former translation agent preset: there is no preset, Agent, Sess
 
 | | |
 | --- | --- |
-| Package | `@local/dsh-translator` 1.0.0 |
-| Distribution | Local plugin bundle in this private, pre-release repository; no npm package yet |
+| Package | `@thestreamcode/dsh-translator` 1.1.0 |
+| Distribution | npm (`@thestreamcode/dsh-translator`), with GitHub and release tarball fallbacks |
 | Type | DeepSeek Harness Host + Client plugin bundle |
 | Verified with | DSH `0.3.0-rc.4` Desktop on Windows 11 |
 | Languages | 187 selectable languages: every ISO 639-1 code plus Cantonese, Filipino and Chinese (Traditional) |
@@ -60,13 +61,30 @@ Invalid values fall back to the default.
 
 ## Requirements and compatibility
 
-- DeepSeek Harness `0.3.0-rc.3` (0.3.x); the package declares `engines.dsh: "^0.3.0-rc.3"`.
+- DeepSeek Harness `0.3.0-rc.4` (0.3.x); the package declares `engines.dsh: "^0.3.0-rc.4"`.
+- Node.js 24 or newer, as declared by `engines.node`; there are no runtime dependencies.
 - Verified in DSH Desktop on Windows 11. Other hosts and platforms have not been verified.
 - Translation depends on the active default model route being configured and reachable. The model provider receives the submitted text.
 
 ## Install
 
-Open **Plugins** in DSH, choose **Add plugin**, and pick this folder from disk. When the plugin manager is available in a DSH session, install the bundle from the absolute path of this folder and enable the `dsh-translator` row it creates. Keep the bundle switched on. There is no npm package, dependency or build step. The **Translator** entry then appears in the sidebar.
+### From npm (recommended)
+
+1. Open **Plugins** in the DSH sidebar.
+2. Choose **Add plugin**.
+3. Enter the package name and start the installation:
+
+   ```text
+   @thestreamcode/dsh-translator
+   ```
+
+4. Keep the installed bundle switched on.
+
+The npm install is the updatable distribution. Opening **Plugins > Translator** asks DSH to check the registry for newer compatible versions; the bundle page has a **Versions** section with **Check again** and **Update**. Update replaces the installed version in place, without a manual uninstall. DSH reports when a reload or restart is needed. This is an on-demand registry check, not a background auto-install. pnpm's configured release-age policy can delay a just-published version; it becomes available when that window passes. The **Translator** entry then appears in the sidebar.
+
+### From source
+
+For local development, pick this folder from disk in **Add plugin**. Local-folder installs are not updatable through the npm **Versions** section, so switch to the npm package for updates. There is no build step or runtime dependency. For a `web` profile the same npm package can be installed from a terminal with `dsh plugin --profile web add @thestreamcode/dsh-translator`.
 
 ## Limits
 
@@ -77,7 +95,7 @@ Open **Plugins** in DSH, choose **Add plugin**, and pick this folder from disk. 
 
 ## Development
 
-Requires Node.js 24. There is nothing to install.
+Requires Node.js 24. There are no dependencies; scripts and tests ship in the npm package, so the same checks run from an unpacked release tarball.
 
 ```sh
 node scripts/check.mjs

@@ -4,7 +4,7 @@ let captured = null
 globalThis.window = { __ModuleLoader__: { load(spec) { captured = spec } } }
 await import('../client.js')
 
-assert.equal(captured.id, '@local/dsh-translator')
+assert.equal(captured.id, '@thestreamcode/dsh-translator')
 const calls = []
 const React = {
   createElement(type, props, ...children) {
@@ -59,7 +59,10 @@ assert.match(serialized, /Swap input and output languages/)
 assert.match(serialized, /Translation languages/)
 assert.match(serialized, /"aria-haspopup":"dialog"/)
 assert.equal(serialized.includes('English \\u21C4 Italian'), false)
-assert.match(serialized, /Enter to translate/)
+assert.match(serialized, /Loading history/)
+assert.match(serialized, /"dir":"auto"/)
+assert.match(serialized, /"lang":"zh"/)
+assert.equal(serialized.includes('Enter to translate'), false)
 assert.match(serialized, /aria-label":"Translator"/)
 assert.equal(calls.includes('style'), true)
 

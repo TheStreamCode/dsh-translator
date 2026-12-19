@@ -1,6 +1,6 @@
 - insert:
     - id: dsh-translator
-      name: '@local/dsh-translator'
+      name: '@thestreamcode/dsh-translator'
       config:
         maxHistory: 20
         maxTextChars: 20000

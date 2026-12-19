@@ -9,12 +9,14 @@ const read = (file) => readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n
 const pkg = JSON.parse(read('package.json'))
 const REPO = 'TheStreamCode/dsh-translator'
 
-assert.equal(pkg.name, '@local/dsh-translator')
+assert.equal(pkg.name, '@thestreamcode/dsh-translator')
 assert.match(pkg.version, /^\d+\.\d+\.\d+$/)
 assert.equal(pkg.type, 'module')
 assert.equal(pkg.license, 'MIT')
-assert.equal(pkg.private, true)
-assert.equal(pkg.engines?.dsh, '^0.3.0-rc.3')
+assert.notEqual(pkg.private, true, 'publishable package')
+assert.equal(pkg.engines?.dsh, '^0.3.0-rc.4')
+assert.equal(pkg.engines?.node, '>=24')
+assert.equal(pkg.publishConfig?.access, 'public')
 assert.equal(pkg.repository?.url, `git+https://github.com/${REPO}.git`)
 assert.equal(pkg.bugs?.url, `https://github.com/${REPO}/issues`)
 assert.equal(pkg.homepage, `https://github.com/${REPO}#readme`)
@@ -43,9 +45,11 @@ const requiredFiles = [
   'index.js', 'client.js', 'lib/languages.js', 'cordis.patch.yml', 'icon.svg', 'locale/en.json',
   'README.md', 'LICENSE', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
   'scripts/check.mjs', 'tests/client.test.mjs', 'tests/host.test.mjs',
+  '.github/workflows/publish.yml',
   '.github/workflows/ci.yml', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/pull_request_template.md',
 ]
 for (const file of requiredFiles) assert.ok(existsSync(path.join(ROOT, file)), `required file ${file}`)
+assert.ok(pkg.files.includes('.github'), 'npm tarball includes the check fixtures under .github')
 for (const entry of pkg.files) {
   if (entry.includes('*')) {
     const dir = path.dirname(entry)
@@ -64,13 +68,13 @@ for (const file of ['index.js', 'client.js', 'scripts/check.mjs', ...readdirSync
 const patch = read('cordis.patch.yml')
 assert.match(patch, /^- insert:\s*$/m)
 assert.match(patch, /^\s+- id: dsh-translator\s*$/m)
-assert.match(patch, /^\s+name: '@local\/dsh-translator'\s*$/m)
+assert.match(patch, /^\s+name: '@thestreamcode\/dsh-translator'\s*$/m)
 assert.match(patch, /^\s+maxHistory: 20\s*$/m)
 assert.match(patch, /^\s+maxTextChars: 20000\s*$/m)
 
 const client = read('client.js')
 assert.equal((client.match(/window\.__ModuleLoader__\.load\(/g) ?? []).length, 1)
-assert.ok(client.includes("id: '@local/dsh-translator'"))
+assert.ok(client.includes("id: '@thestreamcode/dsh-translator'"))
 assert.ok(client.includes("name: 'sidebar.panellist'"))
 assert.ok(client.includes("name: 'main'"))
 assert.ok(!/from ['"]@deepseek-ai\//.test(client), 'no direct Harness package imports')
@@ -78,7 +82,7 @@ assert.ok(!/from ['"]@deepseek-ai\//.test(client), 'no direct Harness package im
 const languageModule = await import(pathToFileURL(path.join(ROOT, 'lib/languages.js')).href)
 assert.equal(languageModule.DEFAULT_SOURCE_LANGUAGE, 'zh')
 assert.equal(languageModule.DEFAULT_TARGET_LANGUAGE, 'en')
-assert.ok(languageModule.LANGUAGES.length >= 180, 'language catalog covers ISO 639-1 and common extras')
+assert.equal(languageModule.LANGUAGES.length, 187, 'language catalog covers ISO 639-1 and common extras')
 assert.equal(languageModule.getLanguage('zh')?.name, 'Chinese')
 assert.equal(languageModule.getLanguage('en')?.name, 'English')
 assert.equal(languageModule.getLanguage('tl')?.name, 'Tagalog')
@@ -88,6 +92,8 @@ assert.equal(new Set(languageModule.LANGUAGES.map((language) => language.code)).
 assert.ok(client.includes("const DEFAULT_FROM = 'zh'"))
 assert.ok(client.includes("const DEFAULT_TO = 'en'"))
 assert.ok(client.includes('LanguagePicker'))
+assert.ok(client.includes("onKeyDown") && client.includes("event.key === 'Tab'"))
+assert.ok(client.includes("dir: 'auto'"))
 
 const locale = JSON.parse(read('locale/en.json')).meta
 assert.equal(locale.title, 'Translator')
