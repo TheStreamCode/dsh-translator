@@ -60,9 +60,23 @@ export const inject = ['llm', 'agentDefaultModel', 'webServer']
 
 /** Clamp an integer setting, falling back to the documented default. */
 function boundedInt(value, fallback, min, max) {
-  const number = typeof value === 'number' ? value : Number(value)
+  // Number(true) is 1 and Number([5]) is 5: only numbers and numeric strings are settings.
+  const number = typeof value === 'number'
+    ? value
+    : typeof value === 'string' && value.trim() !== ''
+      ? Number(value)
+      : Number.NaN
   if (!Number.isInteger(number) || number < min || number > max) return fallback
   return number
+}
+
+/**
+ * A JSON string can expand every UTF-16 code unit to six bytes (`\u0001`).
+ * Scale the request cap with the configured text limit so a body can always
+ * carry maxTextChars of valid, fully escaped source text.
+ */
+function bodyLimitFor(maxTextChars) {
+  return Math.max(MAX_BODY_BYTES, maxTextChars * 6 + 1024)
 }
 
 /** Write one JSON response and end it. */
@@ -171,7 +185,7 @@ export function apply(ctx, config = {}) {
 
     let body
     try {
-      body = await readJsonBody(req, MAX_BODY_BYTES)
+      body = await readJsonBody(req, bodyLimitFor(maxTextChars))
     } catch (error) {
       if (error?.code === 'body-too-large') {
         sendJson(res, 413, { ok: false, error: 'body-too-large', message: 'The request is too large.' })
@@ -191,6 +205,7 @@ export function apply(ctx, config = {}) {
         ok: false,
         error: 'text-too-long',
         message: `Text is too long (max ${maxTextChars} characters).`,
+        limit: maxTextChars,
       })
       return
     }
@@ -200,11 +215,11 @@ export function apply(ctx, config = {}) {
     const source = typeof sourceCode === 'string' ? getLanguage(sourceCode.trim()) : undefined
     const target = typeof targetCode === 'string' ? getLanguage(targetCode.trim()) : undefined
     if (source === undefined) {
-      sendJson(res, 400, { ok: false, error: 'unknown-language', message: 'Choose a source language from the list.' })
+      sendJson(res, 400, { ok: false, error: 'unknown-language', message: 'Choose a source language from the list.', field: 'from' })
       return
     }
     if (target === undefined) {
-      sendJson(res, 400, { ok: false, error: 'unknown-language', message: 'Choose a target language from the list.' })
+      sendJson(res, 400, { ok: false, error: 'unknown-language', message: 'Choose a target language from the list.', field: 'to' })
       return
     }
     if (source.code === target.code) {
