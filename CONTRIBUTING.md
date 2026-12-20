@@ -10,6 +10,7 @@ Translator is a minimal multilingual translation page for DeepSeek Harness. Chan
 - input and output languages come from the bundled catalog, with Chinese to English as the default pair;
 - no accounts, tool calls or permanent storage; history stays in Host memory;
 - no runtime dependencies, build step or remote assets beyond the active model call;
+- visible client copy stays in the client locale dictionaries and `locale/*.json` for all eight DSH locales;
 - no changes to DSH core files or private DOM selectors.
 
 Translation instructions, the page, accessibility, documentation and tests are in scope. The translation uses the active default DSH model; do not add a separate provider integration.
@@ -23,7 +24,7 @@ node scripts/check.mjs
 node --test
 ```
 
-`npm run validate` runs both. The tests cover the Host routes, the model call and the client registration with mocked model responses. They do not need network access or real credentials. Please also check UI changes in a real DSH client, with the DSH version, operating system and window size in the pull request.
+`npm run validate` runs both. The tests cover the Host routes, configuration and error variants, the model call with mocked responses, locale dictionary consistency and client interaction state. They do not need network access or real credentials. Please also check UI changes in a real DSH client, with the DSH version, operating system and window size in the pull request.
 
 ## Pull requests
 

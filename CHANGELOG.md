@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Client interface copy, announcements and inline errors follow the DSH locale for the eight shipped interface languages (English, Chinese, Japanese, Spanish, French, German, Russian and Portuguese); the plugin metadata files cover the same locales.
+- Structured error hints: `/translate` now includes the enforced `limit` for `text-too-long` and the offending `field` for `unknown-language`.
+
+### Fixed
+
+- Configuration values such as booleans or arrays no longer coerce through `Number()`; only numbers and numeric strings are accepted and every other value falls back to the documented default.
+- The JSON request-body limit now scales with `maxTextChars`, so fully escaped text at the configured character limit is accepted.
+- Enter during IME composition no longer sends a message or selects a language-picker entry; a whitespace-only draft keeps Enter's normal newline behavior.
+- Error messages from Host responses and stream events are mapped from their codes on the Client, so they follow the active interface locale.
+
 ## [1.1.2] - 2026-12-19
 
 ### Added

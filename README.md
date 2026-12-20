@@ -19,6 +19,7 @@ It replaces the former translation agent preset: there is no preset, Agent, Sess
 | Type | DeepSeek Harness Host + Client plugin bundle |
 | Verified with | DSH `0.3.0-rc.4` Desktop on Windows 11 |
 | Languages | 187 selectable languages: every ISO 639-1 code plus Cantonese, Filipino and Chinese (Traditional) |
+| Interface locales | Follows DSH: English, Chinese, Japanese, Spanish, French, German, Russian, Portuguese |
 | Default pair | Chinese (`zh`) to English (`en`) |
 | Runtime dependencies | None |
 | Storage | Host process memory only |
@@ -32,10 +33,12 @@ It replaces the former translation agent preset: there is no preset, Agent, Sess
 5. **Clear** empties the rolling history.
 
 Choosing the language that is already on the other side swaps the pair automatically. Each history entry shows the language direction that produced it.
+The page, picker, buttons, announcements and inline errors follow the interface language selected in DSH Settings; the language names themselves come from the English catalog.
 
 ## Supported languages
 
 The language catalog contains every ISO 639-1 language plus three common extras: Cantonese (`yue`), Filipino (`fil`) and Chinese (Traditional) (`zh-TW`). English association names come from `Intl.DisplayNames`; `tw` is shown as Twi and `tl` as Tagalog so no two entries share a label. Names are sorted alphabetically in the picker and can be filtered by name or code.
+The names are not translated when the interface locale changes.
 
 ## How it works
 
@@ -44,11 +47,13 @@ The language catalog contains every ISO 639-1 language plus three common extras:
 - Each request calls `ctx.llm.prepareCall` + `stream` with a single user message and the pair-specific instruction. Provider and model come from `ctx.agentDefaultModel.currentSelection()` (the active default chat model). The plugin negotiates the lowest reasoning effort the model advertises so translations stay fast.
 - An opaque per-process routing id is passed as the request's `sessionId` so providers such as OpenCode Go can set their session-affinity header. It is not a DSH Session and nothing is stored against it.
 - The Browser half registers one icon in `sidebar.panellist` and one page in `main`, both under the id `translator`. It uses only the host theme tokens and the React module provided by the client module loader.
+- Visible client copy is registered as the `dsh-translator` namespace through `ctx.locale` for the eight interface locales shipped by DSH. The page slot declares that namespace and re-renders when the locale changes; bundle metadata in `locale/*.json` covers the same locales.
 - Each message is independent: earlier messages and translations are never sent to the model.
 
 ## History
 
 Completed exchanges live in Host process memory in a fixed-capacity ring. Each entry stores its text, translation, time and language direction. When the cap is reached, the oldest exchange is overwritten by the newest. History survives a page refresh while the Host keeps running and disappears on Host restart or plugin unload. Nothing is written to disk or to Session logs.
+Each page reads history when it mounts; changes made in another open window, including Clear, are not pushed live. Reload the page to read the current history.
 
 ## Configuration
 
@@ -57,9 +62,9 @@ The row `dsh-translator` in `cordis.patch.yml` accepts:
 | Key | Default | Range | Meaning |
 | --- | --- | --- | --- |
 | `maxHistory` | `20` | 1 to 200 | Maximum completed exchanges kept in the rolling history. |
-| `maxTextChars` | `20000` | 100 to 200000 | Maximum source characters per translation request. |
+| `maxTextChars` | `20000` | 100 to 200000 | Maximum source length (UTF-16 code units) per translation request. |
 
-Invalid values fall back to the default.
+Numbers and numeric strings are accepted. Booleans, arrays and any other non-integer or out-of-range value fall back to the default.
 
 ## Requirements and compatibility
 
@@ -94,6 +99,8 @@ For local development, pick this folder from disk in **Add plugin**. Local-folde
 - A translation is not stored in the Session log, so it is never searchable, exported, or synced as part of a conversation.
 - Output is rendered as plain text with preserved whitespace and line breaks.
 - Model requests can fail or time out; the page shows an inline error with **Try again** and keeps the source text.
+- `maxTextChars` is measured in UTF-16 code units (the value of JavaScript's string `length`), so an emoji counts as two. The JSON request-body cap scales with `maxTextChars` so escaping cannot reject text that is within the text limit.
+- Interface copy follows DSH's locale for the eight shipped interface languages; picker language names stay in English.
 
 ## Development
 
@@ -104,7 +111,7 @@ node scripts/check.mjs
 node --test
 ```
 
-`npm run validate` runs both. The checks cover the manifest, docs, language catalog and client registration; the tests cover language validation, pair-specific prompts, Host routes, the model call with mocked responses and the client smoke state. They do not need network access or real credentials. Please also check UI changes in a real DSH client, with the DSH version, operating system and window size in the pull request.
+`npm run validate` runs both. The checks cover the manifest, docs, the eight locale metadata files, language catalog and client registration; the tests cover language validation, pair-specific prompts, Host routes and error variants, configuration fallbacks, the model call with mocked responses, locale dictionary consistency and the client's interaction state. They do not need network access or real credentials. Please also check UI changes in a real DSH client, with the DSH version, operating system and window size in the pull request.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution scope and checks, [CHANGELOG.md](CHANGELOG.md) for release history and [SECURITY.md](SECURITY.md) for private vulnerability reports.
 
