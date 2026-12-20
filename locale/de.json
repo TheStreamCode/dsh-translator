@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Übersetzer",
+    "description": "Mehrsprachiger Übersetzungs-Chat auf einer eigenen Seitenleisten-Seite. Öffne Übersetzer, klicke im Kopf auf einen der Sprachnamen, um aus 187 Sprachen zu wählen, und übersetze standardmäßig Chinesisch nach Englisch. Jede Nachricht wird einzeln von deinem aktiven Standard-Chatmodell übersetzt, das das Plugin direkt ohne Agent-Preset, Tools oder Sitzungsprotokoll aufruft. Der Verlauf speichert die letzten abgeschlossenen Übersetzungen samt Sprachpaar im Host-Speicher und überschreibt die älteste; Leeren leert ihn. Der Text wird an den konfigurierten Modellanbieter gesendet. Wenn du das Plugin ausschaltest, verschwindet die Seite und der Verlauf wird gelöscht."
+  }
+}

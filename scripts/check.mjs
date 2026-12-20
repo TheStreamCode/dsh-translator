@@ -41,10 +41,13 @@ for (const [subpath, target] of Object.entries(pkg.exports)) {
   }
 }
 
+const localeIds = ['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt']
 const requiredFiles = [
   'index.js', 'client.js', 'lib/languages.js', 'cordis.patch.yml', 'icon.svg', 'locale/en.json',
+  ...localeIds.filter((id) => id !== 'en').map((id) => `locale/${id}.json`),
   'README.md', 'LICENSE', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
-  'scripts/check.mjs', 'tests/client.test.mjs', 'tests/host.test.mjs',
+  'scripts/check.mjs', 'tests/client.test.mjs', 'tests/client-state.test.mjs', 'tests/host.test.mjs',
+  'tests/host-edge.test.mjs',
   '.github/workflows/publish.yml',
   '.github/workflows/ci.yml', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/pull_request_template.md',
 ]
@@ -91,6 +94,10 @@ assert.equal(languageModule.getLanguage('yue')?.name, 'Cantonese')
 assert.equal(new Set(languageModule.LANGUAGES.map((language) => language.code)).size, languageModule.LANGUAGES.length)
 assert.ok(client.includes("const DEFAULT_FROM = 'zh'"))
 assert.ok(client.includes("const DEFAULT_TO = 'en'"))
+assert.ok(client.includes("const LOCALE_NS = 'dsh-translator'"))
+assert.ok(client.includes("inject: ['slots', 'locale']"))
+assert.ok(client.includes('ctx.locale.register(LOCALE_NS, MESSAGES)'))
+assert.ok(client.includes('locale: LOCALE_NS'))
 assert.ok(client.includes('LanguagePicker'))
 assert.ok(client.includes("onKeyDown") && client.includes("event.key === 'Tab'"))
 assert.ok(client.includes("dir: 'auto'"))
@@ -98,6 +105,13 @@ assert.ok(client.includes("dir: 'auto'"))
 const locale = JSON.parse(read('locale/en.json')).meta
 assert.equal(locale.title, 'Translator')
 assert.ok(locale.description.length > 40, 'plugin display description is present')
+for (const id of localeIds) {
+  const meta = JSON.parse(read(`locale/${id}.json`)).meta
+  assert.equal(typeof meta.title, 'string', `locale/${id}.json title`)
+  assert.ok(meta.title.length > 0, `locale/${id}.json title is not empty`)
+  assert.equal(typeof meta.description, 'string', `locale/${id}.json description`)
+  assert.ok(meta.description.length > 40, `locale/${id}.json description is present`)
+}
 
 const readme = read('README.md')
 assert.match(readme, /^\[!\[CI\]\(https:\/\/github\.com\/TheStreamCode\/dsh-translator\/actions\/workflows\/ci\.yml\/badge\.svg\?branch=main\)\]\(https:\/\/github\.com\/TheStreamCode\/dsh-translator\/actions\/workflows\/ci\.yml\)$/m)

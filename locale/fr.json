@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Traducteur",
+    "description": "Discussion de traduction multilingue dans sa propre page de la barre latérale. Ouvrez Traducteur, cliquez sur l’un des noms de langue dans l’en-tête pour choisir parmi 187 langues et traduisez du chinois vers l’anglais par défaut. Chaque message est traduit séparément par votre modèle de discussion par défaut actif, appelé directement par le plugin sans preset d’agent, outils ni journal de session. L’historique conserve les dernières traductions terminées avec leur paire de langues dans la mémoire du Host et écrase la plus ancienne ; Effacer le vide. Le texte est envoyé au fournisseur du modèle configuré. Désactiver le plugin retire la page et efface l’historique."
+  }
+}

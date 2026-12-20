@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tradutor",
+    "description": "Chat de tradução multilíngue em sua própria página da barra lateral. Abra Tradutor, clique em qualquer nome de idioma no cabeçalho para escolher entre 187 idiomas e traduza de chinês para inglês por padrão. Cada mensagem é traduzida separadamente pelo seu modelo de chat padrão ativo, chamado diretamente pelo plugin sem predefinição de agente, ferramentas ou registro de sessão. O histórico mantém as últimas traduções concluídas com o par de idiomas na memória do Host e sobrescreve a mais antiga; Limpar o esvazia. O texto é enviado ao provedor de modelo configurado. Desativar o plugin remove a página e apaga o histórico."
+  }
+}

@@ -12,6 +12,527 @@ window.__ModuleLoader__.load({
       Object.freeze({ code: 'zh', name: 'Chinese' }),
       Object.freeze({ code: 'en', name: 'English' }),
     ])
+    const LOCALE_NS = 'dsh-translator'
+
+    // Client UI dictionaries for every locale the shipped DSH Web GUI offers.
+    // The slot `locale` seat and ctx.locale.bind read this namespace.
+    const MESSAGES = {
+      en: {
+        'title': 'Translator',
+        'languages.group': 'Translation languages',
+        'language.from.aria': 'Input language: {name}. Click to change.',
+        'language.from.title': 'Change input language',
+        'language.to.aria': 'Output language: {name}. Click to change.',
+        'language.to.title': 'Change output language',
+        'swap.aria': 'Swap input and output languages',
+        'swap.title': 'Swap languages',
+        'picker.input': 'Choose input language',
+        'picker.output': 'Choose output language',
+        'picker.search': 'Search languages',
+        'picker.list': 'Languages',
+        'picker.empty': 'No language matches "{query}".',
+        'picker.unavailable': 'The full language catalog did not load. Only Chinese and English are available.',
+        'picker.retry': 'Retry',
+        'empty.title': 'Type in {name}.',
+        'empty.text': 'The {name} translation appears here. Each message is translated on its own.',
+        'history.limit': 'Rolling history limit',
+        'clear': 'Clear',
+        'log.label': 'Translations',
+        'input.label': 'Text to translate',
+        'input.placeholder': 'Write in {name}…',
+        'send.label': 'Translate',
+        'send.title': 'Translate',
+        'stop.label': 'Stop translation',
+        'stop.title': 'Stop',
+        'hint.enter': 'Enter to translate · Shift+Enter for a new line',
+        'hint.translating': 'Translating…',
+        'hint.loading': 'Loading history…',
+        'status.ready': 'Translation ready.',
+        'status.stopped': 'Translation stopped.',
+        'status.copied': 'Translation copied.',
+        'status.copyFailed': 'Copy failed. Select the translation text to copy it.',
+        'status.clearFailed': 'The history could not be cleared. Reloading the previous history.',
+        'announce.input': 'Input language: {name}.',
+        'announce.output': 'Output language: {name}.',
+        'announce.swapped': 'Languages swapped: {from} → {to}.',
+        'retry': 'Try again',
+        'copy.label': 'Copy translation',
+        'copy.copiedLabel': 'Translation copied',
+        'copy.action': 'Copy',
+        'copy.copied': 'Copied',
+        'error.generic': 'Translation failed. Try again.',
+        'error.connectionEnded': 'The connection ended before the translation finished.',
+        'error.modelUnavailable': 'Translation failed. Check that the active model is available and try again.',
+        'error.translationFailed': 'Translation failed. Check that the active model is available and try again.',
+        'error.lengthLimit': 'The translation was cut off because it reached the length limit. Try a shorter text.',
+        'error.emptyOutput': 'The model returned no translation. Try again.',
+        'error.incomplete': 'The translation ended unexpectedly. Try again.',
+        'error.bodyTooLarge': 'The request is too large.',
+        'error.invalidJson': 'The request body must be JSON.',
+        'error.ownerOnly': 'Translator is available only to the owner of this DSH Host.',
+        'error.emptyText': 'Type something to translate.',
+        'error.textTooLong': 'Text is too long (max {max} characters).',
+        'error.sameLanguage': 'Choose two different languages.',
+        'error.unknownSource': 'Choose a source language from the list.',
+        'error.unknownTarget': 'Choose a target language from the list.',
+      },
+      zh: {
+        'title': '翻译',
+        'languages.group': '翻译语言',
+        'language.from.aria': '输入语言：{name}。点击更改。',
+        'language.from.title': '更改输入语言',
+        'language.to.aria': '输出语言：{name}。点击更改。',
+        'language.to.title': '更改输出语言',
+        'swap.aria': '交换输入和输出语言',
+        'swap.title': '交换语言',
+        'picker.input': '选择输入语言',
+        'picker.output': '选择输出语言',
+        'picker.search': '搜索语言',
+        'picker.list': '语言',
+        'picker.empty': '没有与“{query}”匹配的语言。',
+        'picker.unavailable': '完整语言目录未加载。仅中文和英语可用。',
+        'picker.retry': '重试',
+        'empty.title': '用{name}输入。',
+        'empty.text': '{name}翻译将显示在这里。每条消息单独翻译。',
+        'history.limit': '滚动历史上限',
+        'clear': '清除',
+        'log.label': '翻译记录',
+        'input.label': '要翻译的文本',
+        'input.placeholder': '用{name}书写…',
+        'send.label': '翻译',
+        'send.title': '翻译',
+        'stop.label': '停止翻译',
+        'stop.title': '停止',
+        'hint.enter': 'Enter 翻译 · Shift+Enter 换行',
+        'hint.translating': '正在翻译…',
+        'hint.loading': '正在加载历史…',
+        'status.ready': '翻译就绪。',
+        'status.stopped': '翻译已停止。',
+        'status.copied': '已复制翻译。',
+        'status.copyFailed': '复制失败。请选中翻译文本进行复制。',
+        'status.clearFailed': '无法清除历史。正在重新加载之前的历史。',
+        'announce.input': '输入语言：{name}。',
+        'announce.output': '输出语言：{name}。',
+        'announce.swapped': '已交换语言：{from} → {to}。',
+        'retry': '重试',
+        'copy.label': '复制翻译',
+        'copy.copiedLabel': '已复制翻译',
+        'copy.action': '复制',
+        'copy.copied': '已复制',
+        'error.generic': '翻译失败。请重试。',
+        'error.connectionEnded': '连接在翻译完成前中断。',
+        'error.modelUnavailable': '翻译失败。请检查当前模型是否可用后重试。',
+        'error.translationFailed': '翻译失败。请检查当前模型是否可用后重试。',
+        'error.lengthLimit': '翻译已达到长度上限而被截断。请尝试更短的文本。',
+        'error.emptyOutput': '模型未返回翻译。请重试。',
+        'error.incomplete': '翻译意外结束。请重试。',
+        'error.bodyTooLarge': '请求过大。',
+        'error.invalidJson': '请求主文必须是 JSON。',
+        'error.ownerOnly': '翻译仅对此 DSH Host 的所有者可用。',
+        'error.emptyText': '请输入要翻译的内容。',
+        'error.textTooLong': '文本过长（最多 {max} 个字符）。',
+        'error.sameLanguage': '请选择两种不同的语言。',
+        'error.unknownSource': '请从列表中选择源语言。',
+        'error.unknownTarget': '请从列表中选择目标语言。',
+      },
+      ja: {
+        'title': '翻訳',
+        'languages.group': '翻訳言語',
+        'language.from.aria': '入力言語：{name}。クリックして変更。',
+        'language.from.title': '入力言語を変更',
+        'language.to.aria': '出力言語：{name}。クリックして変更。',
+        'language.to.title': '出力言語を変更',
+        'swap.aria': '入力言語と出力言語を入れ替える',
+        'swap.title': '言語を入れ替える',
+        'picker.input': '入力言語を選択',
+        'picker.output': '出力言語を選択',
+        'picker.search': '言語を検索',
+        'picker.list': '言語',
+        'picker.empty': '「{query}」に一致する言語はありません。',
+        'picker.unavailable': '言語カタログ全体を読み込めませんでした。中国語と英語のみ利用できます。',
+        'picker.retry': '再試行',
+        'empty.title': '{name}で入力してください。',
+        'empty.text': '{name}の翻訳がここに表示されます。各メッセージは個別に翻訳されます。',
+        'history.limit': '履歴の保持上限',
+        'clear': 'クリア',
+        'log.label': '翻訳履歴',
+        'input.label': '翻訳するテキスト',
+        'input.placeholder': '{name}で入力…',
+        'send.label': '翻訳',
+        'send.title': '翻訳',
+        'stop.label': '翻訳を停止',
+        'stop.title': '停止',
+        'hint.enter': 'Enter で翻訳 · Shift+Enter で改行',
+        'hint.translating': '翻訳中…',
+        'hint.loading': '履歴を読み込み中…',
+        'status.ready': '翻訳の準備ができました。',
+        'status.stopped': '翻訳を停止しました。',
+        'status.copied': '翻訳をコピーしました。',
+        'status.copyFailed': 'コピーに失敗しました。翻訳テキストを選択してコピーしてください。',
+        'status.clearFailed': '履歴をクリアできませんでした。前の履歴を再読み込みしています。',
+        'announce.input': '入力言語：{name}。',
+        'announce.output': '出力言語：{name}。',
+        'announce.swapped': '言語を入れ替えました：{from} → {to}。',
+        'retry': '再試行',
+        'copy.label': '翻訳をコピー',
+        'copy.copiedLabel': '翻訳をコピーしました',
+        'copy.action': 'コピー',
+        'copy.copied': 'コピー済み',
+        'error.generic': '翻訳に失敗しました。もう一度お試しください。',
+        'error.connectionEnded': '翻訳が完了する前に接続が切れました。',
+        'error.modelUnavailable': '翻訳に失敗しました。現在のモデルが利用可能か確認して、もう一度お試しください。',
+        'error.translationFailed': '翻訳に失敗しました。現在のモデルが利用可能か確認して、もう一度お試しください。',
+        'error.lengthLimit': '長さの上限に達したため翻訳が途中で切れました。短いテキストをお試しください。',
+        'error.emptyOutput': 'モデルから翻訳が返されませんでした。もう一度お試しください。',
+        'error.incomplete': '翻訳が予期せず終了しました。もう一度お試しください。',
+        'error.bodyTooLarge': 'リクエストが大きすぎます。',
+        'error.invalidJson': 'リクエスト本文は JSON である必要があります。',
+        'error.ownerOnly': '翻訳はこの DSH Host の所有者のみ利用できます。',
+        'error.emptyText': '翻訳するテキストを入力してください。',
+        'error.textTooLong': 'テキストが長すぎます（最大 {max} 文字）。',
+        'error.sameLanguage': '異なる言語を 2 つ選択してください。',
+        'error.unknownSource': 'リストから元の言語を選択してください。',
+        'error.unknownTarget': 'リストから訳先の言語を選択してください。',
+      },
+      es: {
+        'title': 'Traductor',
+        'languages.group': 'Idiomas de traducción',
+        'language.from.aria': 'Idioma de entrada: {name}. Haz clic para cambiar.',
+        'language.from.title': 'Cambiar idioma de entrada',
+        'language.to.aria': 'Idioma de salida: {name}. Haz clic para cambiar.',
+        'language.to.title': 'Cambiar idioma de salida',
+        'swap.aria': 'Intercambiar los idiomas de entrada y salida',
+        'swap.title': 'Intercambiar idiomas',
+        'picker.input': 'Elegir idioma de entrada',
+        'picker.output': 'Elegir idioma de salida',
+        'picker.search': 'Buscar idiomas',
+        'picker.list': 'Idiomas',
+        'picker.empty': 'Ningún idioma coincide con «{query}».',
+        'picker.unavailable': 'No se cargó el catálogo completo de idiomas. Solo están disponibles chino e inglés.',
+        'picker.retry': 'Reintentar',
+        'empty.title': 'Escribe en {name}.',
+        'empty.text': 'La traducción al {name} aparecerá aquí. Cada mensaje se traduce de forma independiente.',
+        'history.limit': 'Límite del historial rotativo',
+        'clear': 'Borrar',
+        'log.label': 'Traducciones',
+        'input.label': 'Texto para traducir',
+        'input.placeholder': 'Escribe en {name}…',
+        'send.label': 'Traducir',
+        'send.title': 'Traducir',
+        'stop.label': 'Detener traducción',
+        'stop.title': 'Detener',
+        'hint.enter': 'Intro para traducir · Mayús+Intro para una nueva línea',
+        'hint.translating': 'Traduciendo…',
+        'hint.loading': 'Cargando historial…',
+        'status.ready': 'Traducción lista.',
+        'status.stopped': 'Traducción detenida.',
+        'status.copied': 'Traducción copiada.',
+        'status.copyFailed': 'No se pudo copiar. Selecciona el texto de la traducción para copiarlo.',
+        'status.clearFailed': 'No se pudo borrar el historial. Se está volviendo a cargar el historial anterior.',
+        'announce.input': 'Idioma de entrada: {name}.',
+        'announce.output': 'Idioma de salida: {name}.',
+        'announce.swapped': 'Idiomas intercambiados: {from} → {to}.',
+        'retry': 'Reintentar',
+        'copy.label': 'Copiar traducción',
+        'copy.copiedLabel': 'Traducción copiada',
+        'copy.action': 'Copiar',
+        'copy.copied': 'Copiado',
+        'error.generic': 'La traducción falló. Inténtalo de nuevo.',
+        'error.connectionEnded': 'La conexión terminó antes de que finalizara la traducción.',
+        'error.modelUnavailable': 'La traducción falló. Comprueba que el modelo activo esté disponible e inténtalo de nuevo.',
+        'error.translationFailed': 'La traducción falló. Comprueba que el modelo activo esté disponible e inténtalo de nuevo.',
+        'error.lengthLimit': 'La traducción se cortó al alcanzar el límite de longitud. Prueba con un texto más corto.',
+        'error.emptyOutput': 'El modelo no devolvió ninguna traducción. Inténtalo de nuevo.',
+        'error.incomplete': 'La traducción terminó inesperadamente. Inténtalo de nuevo.',
+        'error.bodyTooLarge': 'La solicitud es demasiado grande.',
+        'error.invalidJson': 'El cuerpo de la solicitud debe ser JSON.',
+        'error.ownerOnly': 'El traductor solo está disponible para el propietario de este DSH Host.',
+        'error.emptyText': 'Escribe algo que traducir.',
+        'error.textTooLong': 'El texto es demasiado largo (máximo {max} caracteres).',
+        'error.sameLanguage': 'Elige dos idiomas diferentes.',
+        'error.unknownSource': 'Elige un idioma de origen de la lista.',
+        'error.unknownTarget': 'Elige un idioma de destino de la lista.',
+      },
+      fr: {
+        'title': 'Traducteur',
+        'languages.group': 'Langues de traduction',
+        'language.from.aria': 'Langue d’entrée : {name}. Cliquez pour modifier.',
+        'language.from.title': 'Modifier la langue d’entrée',
+        'language.to.aria': 'Langue de sortie : {name}. Cliquez pour modifier.',
+        'language.to.title': 'Modifier la langue de sortie',
+        'swap.aria': 'Inverser les langues d’entrée et de sortie',
+        'swap.title': 'Inverser les langues',
+        'picker.input': 'Choisir la langue d’entrée',
+        'picker.output': 'Choisir la langue de sortie',
+        'picker.search': 'Rechercher des langues',
+        'picker.list': 'Langues',
+        'picker.empty': 'Aucune langue ne correspond à « {query} ».',
+        'picker.unavailable': 'Le catalogue complet des langues n’a pas été chargé. Seuls le chinois et l’anglais sont disponibles.',
+        'picker.retry': 'Réessayer',
+        'empty.title': 'Saisissez du texte en {name}.',
+        'empty.text': 'La traduction en {name} apparaîtra ici. Chaque message est traduit séparément.',
+        'history.limit': 'Limite de l’historique glissant',
+        'clear': 'Effacer',
+        'log.label': 'Traductions',
+        'input.label': 'Texte à traduire',
+        'input.placeholder': 'Écrire en {name}…',
+        'send.label': 'Traduire',
+        'send.title': 'Traduire',
+        'stop.label': 'Arrêter la traduction',
+        'stop.title': 'Arrêter',
+        'hint.enter': 'Entrée pour traduire · Maj+Entrée pour un saut de ligne',
+        'hint.translating': 'Traduction…',
+        'hint.loading': 'Chargement de l’historique…',
+        'status.ready': 'Traduction prête.',
+        'status.stopped': 'Traduction arrêtée.',
+        'status.copied': 'Traduction copiée.',
+        'status.copyFailed': 'Échec de la copie. Sélectionnez le texte de la traduction pour le copier.',
+        'status.clearFailed': 'Impossible d’effacer l’historique. Rechargement de l’historique précédent.',
+        'announce.input': 'Langue d’entrée : {name}.',
+        'announce.output': 'Langue de sortie : {name}.',
+        'announce.swapped': 'Langues inversées : {from} → {to}.',
+        'retry': 'Réessayer',
+        'copy.label': 'Copier la traduction',
+        'copy.copiedLabel': 'Traduction copiée',
+        'copy.action': 'Copier',
+        'copy.copied': 'Copié',
+        'error.generic': 'La traduction a échoué. Réessayez.',
+        'error.connectionEnded': 'La connexion s’est terminée avant la fin de la traduction.',
+        'error.modelUnavailable': 'La traduction a échoué. Vérifiez que le modèle actif est disponible, puis réessayez.',
+        'error.translationFailed': 'La traduction a échoué. Vérifiez que le modèle actif est disponible, puis réessayez.',
+        'error.lengthLimit': 'La traduction a été coupée car elle a atteint la limite de longueur. Essayez un texte plus court.',
+        'error.emptyOutput': 'Le modèle n’a renvoyé aucune traduction. Réessayez.',
+        'error.incomplete': 'La traduction s’est terminée de façon inattendue. Réessayez.',
+        'error.bodyTooLarge': 'La requête est trop volumineuse.',
+        'error.invalidJson': 'Le corps de la requête doit être du JSON.',
+        'error.ownerOnly': 'Le traducteur est réservé au propriétaire de cet hôte DSH.',
+        'error.emptyText': 'Saisissez du texte à traduire.',
+        'error.textTooLong': 'Le texte est trop long (maximum {max} caractères).',
+        'error.sameLanguage': 'Choisissez deux langues différentes.',
+        'error.unknownSource': 'Choisissez une langue source dans la liste.',
+        'error.unknownTarget': 'Choisissez une langue cible dans la liste.',
+      },
+      de: {
+        'title': 'Übersetzer',
+        'languages.group': 'Übersetzungssprachen',
+        'language.from.aria': 'Eingabesprache: {name}. Zum Ändern klicken.',
+        'language.from.title': 'Eingabesprache ändern',
+        'language.to.aria': 'Ausgabesprache: {name}. Zum Ändern klicken.',
+        'language.to.title': 'Ausgabesprache ändern',
+        'swap.aria': 'Eingabe- und Ausgabesprache tauschen',
+        'swap.title': 'Sprachen tauschen',
+        'picker.input': 'Eingabesprache wählen',
+        'picker.output': 'Ausgabesprache wählen',
+        'picker.search': 'Sprachen suchen',
+        'picker.list': 'Sprachen',
+        'picker.empty': 'Keine Sprache passt zu „{query}“.',
+        'picker.unavailable': 'Der vollständige Sprachkatalog wurde nicht geladen. Nur Chinesisch und Englisch sind verfügbar.',
+        'picker.retry': 'Erneut versuchen',
+        'empty.title': 'Gib auf {name} ein.',
+        'empty.text': 'Die Übersetzung ins {name} erscheint hier. Jede Nachricht wird einzeln übersetzt.',
+        'history.limit': 'Limit des rollierenden Verlaufs',
+        'clear': 'Leeren',
+        'log.label': 'Übersetzungen',
+        'input.label': 'Zu übersetzender Text',
+        'input.placeholder': 'Auf {name} schreiben…',
+        'send.label': 'Übersetzen',
+        'send.title': 'Übersetzen',
+        'stop.label': 'Übersetzung stoppen',
+        'stop.title': 'Stoppen',
+        'hint.enter': 'Eingabe zum Übersetzen · Umschalt+Eingabe für eine neue Zeile',
+        'hint.translating': 'Wird übersetzt…',
+        'hint.loading': 'Verlauf wird geladen…',
+        'status.ready': 'Übersetzung bereit.',
+        'status.stopped': 'Übersetzung gestoppt.',
+        'status.copied': 'Übersetzung kopiert.',
+        'status.copyFailed': 'Kopieren fehlgeschlagen. Wähle den Übersetzungstext aus, um ihn zu kopieren.',
+        'status.clearFailed': 'Der Verlauf konnte nicht geleert werden. Der vorherige Verlauf wird neu geladen.',
+        'announce.input': 'Eingabesprache: {name}.',
+        'announce.output': 'Ausgabesprache: {name}.',
+        'announce.swapped': 'Sprachen getauscht: {from} → {to}.',
+        'retry': 'Erneut versuchen',
+        'copy.label': 'Übersetzung kopieren',
+        'copy.copiedLabel': 'Übersetzung kopiert',
+        'copy.action': 'Kopieren',
+        'copy.copied': 'Kopiert',
+        'error.generic': 'Übersetzung fehlgeschlagen. Versuche es erneut.',
+        'error.connectionEnded': 'Die Verbindung wurde beendet, bevor die Übersetzung fertig war.',
+        'error.modelUnavailable': 'Übersetzung fehlgeschlagen. Prüfe, ob das aktive Modell verfügbar ist, und versuche es erneut.',
+        'error.translationFailed': 'Übersetzung fehlgeschlagen. Prüfe, ob das aktive Modell verfügbar ist, und versuche es erneut.',
+        'error.lengthLimit': 'Die Übersetzung wurde gekürzt, weil das Längenlimit erreicht wurde. Versuche es mit einem kürzeren Text.',
+        'error.emptyOutput': 'Das Modell hat keine Übersetzung zurückgegeben. Versuche es erneut.',
+        'error.incomplete': 'Die Übersetzung wurde unerwartet beendet. Versuche es erneut.',
+        'error.bodyTooLarge': 'Die Anfrage ist zu groß.',
+        'error.invalidJson': 'Der Anfragetext muss JSON sein.',
+        'error.ownerOnly': 'Der Übersetzer ist nur für den Eigentümer dieses DSH-Hosts verfügbar.',
+        'error.emptyText': 'Gib etwas zum Übersetzen ein.',
+        'error.textTooLong': 'Der Text ist zu lang (maximal {max} Zeichen).',
+        'error.sameLanguage': 'Wähle zwei verschiedene Sprachen.',
+        'error.unknownSource': 'Wähle eine Ausgangssprache aus der Liste.',
+        'error.unknownTarget': 'Wähle eine Zielsprache aus der Liste.',
+      },
+      ru: {
+        'title': 'Переводчик',
+        'languages.group': 'Языки перевода',
+        'language.from.aria': 'Язык ввода: {name}. Нажмите, чтобы изменить.',
+        'language.from.title': 'Изменить язык ввода',
+        'language.to.aria': 'Язык вывода: {name}. Нажмите, чтобы изменить.',
+        'language.to.title': 'Изменить язык вывода',
+        'swap.aria': 'Поменять языки ввода и вывода местами',
+        'swap.title': 'Поменять языки',
+        'picker.input': 'Выберите язык ввода',
+        'picker.output': 'Выберите язык вывода',
+        'picker.search': 'Поиск языков',
+        'picker.list': 'Языки',
+        'picker.empty': 'Нет языков, соответствующих «{query}».',
+        'picker.unavailable': 'Полный каталог языков не загрузился. Доступны только китайский и английский.',
+        'picker.retry': 'Повторить',
+        'empty.title': 'Введите текст на языке «{name}».',
+        'empty.text': 'Здесь появится перевод на языке «{name}». Каждое сообщение переводится отдельно.',
+        'history.limit': 'Лимит хранимой истории',
+        'clear': 'Очистить',
+        'log.label': 'Переводы',
+        'input.label': 'Текст для перевода',
+        'input.placeholder': 'Введите текст на языке «{name}»…',
+        'send.label': 'Перевести',
+        'send.title': 'Перевести',
+        'stop.label': 'Остановить перевод',
+        'stop.title': 'Остановить',
+        'hint.enter': 'Enter — перевести · Shift+Enter — новая строка',
+        'hint.translating': 'Перевод…',
+        'hint.loading': 'Загрузка истории…',
+        'status.ready': 'Перевод готов.',
+        'status.stopped': 'Перевод остановлен.',
+        'status.copied': 'Перевод скопирован.',
+        'status.copyFailed': 'Не удалось скопировать. Выделите текст перевода, чтобы скопировать его.',
+        'status.clearFailed': 'Не удалось очистить историю. Загружается предыдущая история.',
+        'announce.input': 'Язык ввода: {name}.',
+        'announce.output': 'Язык вывода: {name}.',
+        'announce.swapped': 'Языки поменяны местами: {from} → {to}.',
+        'retry': 'Повторить',
+        'copy.label': 'Скопировать перевод',
+        'copy.copiedLabel': 'Перевод скопирован',
+        'copy.action': 'Копировать',
+        'copy.copied': 'Скопировано',
+        'error.generic': 'Не удалось перевести. Попробуйте ещё раз.',
+        'error.connectionEnded': 'Соединение прервалось до завершения перевода.',
+        'error.modelUnavailable': 'Не удалось перевести. Проверьте, доступна ли активная модель, и попробуйте ещё раз.',
+        'error.translationFailed': 'Не удалось перевести. Проверьте, доступна ли активная модель, и попробуйте ещё раз.',
+        'error.lengthLimit': 'Перевод обрезан из-за достижения лимита длины. Попробуйте более короткий текст.',
+        'error.emptyOutput': 'Модель не вернула перевод. Попробуйте ещё раз.',
+        'error.incomplete': 'Перевод завершился неожиданно. Попробуйте ещё раз.',
+        'error.bodyTooLarge': 'Запрос слишком большой.',
+        'error.invalidJson': 'Тело запроса должно быть JSON.',
+        'error.ownerOnly': 'Переводчик доступен только владельцу этого DSH Host.',
+        'error.emptyText': 'Введите текст для перевода.',
+        'error.textTooLong': 'Текст слишком длинный (максимум {max} символов).',
+        'error.sameLanguage': 'Выберите два разных языка.',
+        'error.unknownSource': 'Выберите исходный язык из списка.',
+        'error.unknownTarget': 'Выберите целевой язык из списка.',
+      },
+      pt: {
+        'title': 'Tradutor',
+        'languages.group': 'Idiomas de tradução',
+        'language.from.aria': 'Idioma de entrada: {name}. Clique para alterar.',
+        'language.from.title': 'Alterar idioma de entrada',
+        'language.to.aria': 'Idioma de saída: {name}. Clique para alterar.',
+        'language.to.title': 'Alterar idioma de saída',
+        'swap.aria': 'Trocar os idiomas de entrada e saída',
+        'swap.title': 'Trocar idiomas',
+        'picker.input': 'Escolher idioma de entrada',
+        'picker.output': 'Escolher idioma de saída',
+        'picker.search': 'Pesquisar idiomas',
+        'picker.list': 'Idiomas',
+        'picker.empty': 'Nenhum idioma corresponde a “{query}”.',
+        'picker.unavailable': 'O catálogo completo de idiomas não foi carregado. Apenas chinês e inglês estão disponíveis.',
+        'picker.retry': 'Tentar novamente',
+        'empty.title': 'Digite em {name}.',
+        'empty.text': 'A tradução para {name} aparece aqui. Cada mensagem é traduzida separadamente.',
+        'history.limit': 'Limite do histórico contínuo',
+        'clear': 'Limpar',
+        'log.label': 'Traduções',
+        'input.label': 'Texto para traduzir',
+        'input.placeholder': 'Escreva em {name}…',
+        'send.label': 'Traduzir',
+        'send.title': 'Traduzir',
+        'stop.label': 'Parar tradução',
+        'stop.title': 'Parar',
+        'hint.enter': 'Enter para traduzir · Shift+Enter para uma nova linha',
+        'hint.translating': 'Traduzindo…',
+        'hint.loading': 'Carregando histórico…',
+        'status.ready': 'Tradução pronta.',
+        'status.stopped': 'Tradução interrompida.',
+        'status.copied': 'Tradução copiada.',
+        'status.copyFailed': 'Falha ao copiar. Selecione o texto da tradução para copiá-lo.',
+        'status.clearFailed': 'Não foi possível limpar o histórico. Recarregando o histórico anterior.',
+        'announce.input': 'Idioma de entrada: {name}.',
+        'announce.output': 'Idioma de saída: {name}.',
+        'announce.swapped': 'Idiomas trocados: {from} → {to}.',
+        'retry': 'Tentar novamente',
+        'copy.label': 'Copiar tradução',
+        'copy.copiedLabel': 'Tradução copiada',
+        'copy.action': 'Copiar',
+        'copy.copied': 'Copiado',
+        'error.generic': 'A tradução falhou. Tente novamente.',
+        'error.connectionEnded': 'A conexão terminou antes de a tradução ser concluída.',
+        'error.modelUnavailable': 'A tradução falhou. Verifique se o modelo ativo está disponível e tente novamente.',
+        'error.translationFailed': 'A tradução falhou. Verifique se o modelo ativo está disponível e tente novamente.',
+        'error.lengthLimit': 'A tradução foi cortada porque atingiu o limite de comprimento. Tente um texto mais curto.',
+        'error.emptyOutput': 'O modelo não retornou uma tradução. Tente novamente.',
+        'error.incomplete': 'A tradução terminou inesperadamente. Tente novamente.',
+        'error.bodyTooLarge': 'A solicitação é muito grande.',
+        'error.invalidJson': 'O corpo da solicitação deve ser JSON.',
+        'error.ownerOnly': 'O tradutor está disponível apenas para o proprietário deste DSH Host.',
+        'error.emptyText': 'Digite algo para traduzir.',
+        'error.textTooLong': 'O texto é muito longo (máximo de {max} caracteres).',
+        'error.sameLanguage': 'Escolha dois idiomas diferentes.',
+        'error.unknownSource': 'Escolha um idioma de origem na lista.',
+        'error.unknownTarget': 'Escolha um idioma de destino na lista.',
+      },
+    }
+
+    /** Map a server or stream error code to a localized message. */
+    function errorMessageFor(failure, t, fallback) {
+      const code = failure && typeof failure === 'object' ? (failure.error ?? failure.code) : undefined
+      const key = typeof code === 'string' ? ERROR_KEYS[code] : undefined
+      if (key === undefined) {
+        return failure && typeof failure.message === 'string' && failure.message.length > 0
+          ? failure.message
+          : fallback
+      }
+      if (code === 'text-too-long') {
+        if (typeof failure.limit === 'number') return t(key, { max: failure.limit })
+        return typeof failure.message === 'string' && failure.message.length > 0 ? failure.message : t(key)
+      }
+      if (code === 'unknown-language') {
+        if (failure.field === 'to') return t('error.unknownTarget')
+        if (failure.field === 'from') return t('error.unknownSource')
+        return typeof failure.message === 'string' && failure.message.length > 0 ? failure.message : t('error.unknownSource')
+      }
+      return t(key)
+    }
+
+    const ERROR_KEYS = {
+      'empty-text': 'error.emptyText',
+      'text-too-long': 'error.textTooLong',
+      'unknown-language': 'error.unknownSource',
+      'same-language': 'error.sameLanguage',
+      'body-too-large': 'error.bodyTooLarge',
+      'invalid-json': 'error.invalidJson',
+      'owner-only': 'error.ownerOnly',
+      'model-unavailable': 'error.modelUnavailable',
+      'translation-failed': 'error.translationFailed',
+      'length-limit': 'error.lengthLimit',
+      'empty-output': 'error.emptyOutput',
+      'incomplete': 'error.incomplete',
+    }
+
+    /** True while an IME is committing text, including browsers reporting keyCode 229. */
+    function isComposingKey(event) {
+      return event.nativeEvent?.isComposing === true
+        || event.keyCode === 229
+        || event.nativeEvent?.keyCode === 229
+    }
 
     function apiUrl(endpoint) {
       try {
@@ -373,6 +894,7 @@ window.__ModuleLoader__.load({
       anchorRef,
       catalogUnavailable = false,
       onRetryLanguages,
+      t,
     }) {
       const [query, setQuery] = useState('')
       const [activeCode, setActiveCode] = useState(currentCode)
@@ -426,6 +948,7 @@ window.__ModuleLoader__.load({
       }, [])
 
       const onKeyDown = useCallback((event) => {
+        if (isComposingKey(event)) return
         if (event.key === 'Escape') {
           event.preventDefault()
           onClose()
@@ -467,7 +990,7 @@ window.__ModuleLoader__.load({
             : { position: 'fixed', left: `${placement.left}px`, top: `${placement.top}px`, width: `${placement.width}px`, maxWidth: 'none', right: 'auto', bottom: 'auto' },
           role: 'dialog',
           'aria-modal': 'true',
-          'aria-label': `Choose ${side === 'from' ? 'input' : 'output'} language`,
+          'aria-label': t(side === 'from' ? 'picker.input' : 'picker.output'),
           onKeyDown,
         },
           h('input', {
@@ -477,8 +1000,8 @@ window.__ModuleLoader__.load({
             role: 'combobox',
             value: query,
             onChange: changeQuery,
-            placeholder: 'Search languages',
-            'aria-label': 'Search languages',
+            placeholder: t('picker.search'),
+            'aria-label': t('picker.search'),
             'aria-controls': 'dt-language-listbox',
             'aria-expanded': true,
             'aria-autocomplete': 'list',
@@ -492,10 +1015,10 @@ window.__ModuleLoader__.load({
             id: 'dt-language-listbox',
             className: 'dt-picker-list',
             role: 'listbox',
-            'aria-label': 'Languages',
+            'aria-label': t('picker.list'),
           },
             filtered.length === 0
-              ? h('p', { className: 'dt-picker-empty' }, `No language matches "${query.trim()}".`)
+              ? h('p', { className: 'dt-picker-empty' }, t('picker.empty', { query: query.trim() }))
               : filtered.map((language, index) => h('button', {
                   key: language.code,
                   id: `dt-language-option-${index}`,
@@ -514,15 +1037,15 @@ window.__ModuleLoader__.load({
           ),
           catalogUnavailable && typeof onRetryLanguages === 'function'
             ? h('div', { className: 'dt-picker-note', role: 'status' },
-                h('span', null, 'The full language catalog did not load. Only Chinese and English are available. '),
-                h('button', { type: 'button', className: 'dt-picker-retry', onClick: onRetryLanguages }, 'Retry'),
+                h('span', null, t('picker.unavailable')),
+                h('button', { type: 'button', className: 'dt-picker-retry', onClick: onRetryLanguages }, t('picker.retry')),
               )
             : null,
         ),
       )
     }
 
-    function EmptyState({ sourceLanguage, targetLanguage }) {
+    function EmptyState({ sourceLanguage, targetLanguage, t }) {
       return h('div', { className: 'dt-empty' },
         h('div', { className: 'dt-emblem', 'aria-hidden': true },
           h('span', { className: 'dt-emblem-lead' }, sourceLanguage.code.toUpperCase()),
@@ -532,26 +1055,26 @@ window.__ModuleLoader__.load({
           }, h('path', { d: 'M6 12h60M59 5l7 7-7 7' })),
           h('span', { className: 'dt-emblem-trail' }, targetLanguage.code.toUpperCase()),
         ),
-        h('p', { className: 'dt-empty-title' }, `Type in ${sourceLanguage.name}.`),
-        h('p', { className: 'dt-empty-text' }, `The ${targetLanguage.name} translation appears here. Each message is translated on its own.`),
+        h('p', { className: 'dt-empty-title' }, t('empty.title', { name: sourceLanguage.name })),
+        h('p', { className: 'dt-empty-text' }, t('empty.text', { name: targetLanguage.name })),
       )
     }
 
-    function Exchange({ item, copied, onCopy, onRetry, retryDisabled, languageName }) {
+    function Exchange({ item, copied, onCopy, onRetry, retryDisabled, languageName, t }) {
       const streaming = item.status === 'streaming'
       const failed = item.status === 'error'
       return h('article', { className: 'dt-exchange', 'aria-busy': streaming ? 'true' : undefined },
-        h('p', { className: 'dt-exchange-direction' }, `${languageName(item.from)} \u2192 ${languageName(item.to)}`),
+        h('p', { className: 'dt-exchange-direction' }, `${languageName(item.from)} → ${languageName(item.to)}`),
         h('p', { className: 'dt-source', dir: 'auto', lang: item.from }, item.source),
         failed
           ? h('div', { className: 'dt-error', role: 'alert' },
-              h('p', { className: 'dt-error-text' }, item.error || 'Translation failed. Try again.'),
+              h('p', { className: 'dt-error-text' }, item.error || t('error.generic')),
               h('button', {
                 type: 'button',
                 className: 'dt-retry',
                 disabled: retryDisabled === true,
                 onClick: () => onRetry(item),
-              }, 'Try again'),
+              }, t('retry')),
             )
           : h('div', { className: 'dt-result' },
               h('p', { className: 'dt-translation', dir: 'auto', lang: item.to },
@@ -562,15 +1085,15 @@ window.__ModuleLoader__.load({
                 ? h('button', {
                     type: 'button',
                     className: 'dt-copy',
-                    'aria-label': copied ? 'Translation copied' : 'Copy translation',
+                    'aria-label': copied ? t('copy.copiedLabel') : t('copy.label'),
                     onClick: () => onCopy(item),
-                  }, copied ? 'Copied' : 'Copy')
+                  }, copied ? t('copy.copied') : t('copy.action'))
                 : null,
             ),
       )
     }
 
-    function TranslatorPage() {
+    function TranslatorPage({ t }) {
       const [items, setItems] = useState([])
       const [draft, setDraft] = useState('')
       const [maxHistory, setMaxHistory] = useState(20)
@@ -707,10 +1230,10 @@ window.__ModuleLoader__.load({
             signal: controller.signal,
           })
           if (!response.ok || response.body === null) {
-            let message = 'Translation failed. Try again.'
+            let message = t('error.generic')
             try {
               const failure = await response.json()
-              if (failure && typeof failure.message === 'string') message = failure.message
+              message = errorMessageFor(failure, t, message)
             } catch {
               // Keep the generic message for non-JSON failures.
             }
@@ -778,24 +1301,21 @@ window.__ModuleLoader__.load({
                       return true
                     })
                   })
-                  setAnnouncement('Translation ready.')
+                  setAnnouncement(t('status.ready'))
                 }
               } else if (event.type === 'error') {
                 completed = true
-                const message = typeof event.message === 'string' && event.message.length > 0
-                  ? event.message
-                  : 'Translation failed. Try again.'
-                throw new Error(message)
+                throw new Error(errorMessageFor(event, t, t('error.generic')))
               }
             }
           }
-          if (!completed) throw new Error('The connection ended before the translation finished.')
+          if (!completed) throw new Error(t('error.connectionEnded'))
         } catch (error) {
           if (controller.signal.aborted) {
             if (abortIntentRef.current === 'stop' && mountedRef.current) {
               setItems((previous) => previous.filter((item) => item.id !== id))
               setDraft((current) => (current === '' ? text : `${text}\n${current}`))
-              setAnnouncement('Translation stopped.')
+              setAnnouncement(t('status.stopped'))
               window.requestAnimationFrame(() => {
                 try { inputRef.current?.focus() } catch { /* The page may have unmounted. */ }
               })
@@ -803,7 +1323,7 @@ window.__ModuleLoader__.load({
             return
           }
           if (mountedRef.current) {
-            const message = error instanceof Error && error.message ? error.message : 'Translation failed. Try again.'
+            const message = error instanceof Error && error.message ? error.message : t('error.generic')
             setItems((previous) => previous.map((item) => (
               item.id === id ? { ...item, status: 'error', error: message } : item
             )))
@@ -812,7 +1332,7 @@ window.__ModuleLoader__.load({
           if (abortRef.current === controller) abortRef.current = null
           if (mountedRef.current) setActiveId((current) => (current === id ? null : current))
         }
-      }, [])
+      }, [t])
 
       const retry = useCallback((item) => {
         setItems((previous) => previous.filter((entry) => entry.id !== item.id))
@@ -839,21 +1359,21 @@ window.__ModuleLoader__.load({
           if (language.code === toCode) {
             setFromCode(toCode)
             setToCode(fromCode)
-            setAnnouncement(`Languages swapped: ${language.name} \u2192 ${languageName(fromCode)}.`)
+            setAnnouncement(t('announce.swapped', { from: language.name, to: languageName(fromCode) }))
           } else {
             setFromCode(language.code)
-            setAnnouncement(`Input language: ${language.name}.`)
+            setAnnouncement(t('announce.input', { name: language.name }))
           }
         } else if (language.code === fromCode) {
           setFromCode(toCode)
           setToCode(fromCode)
-          setAnnouncement(`Languages swapped: ${languageName(toCode)} \u2192 ${language.name}.`)
+          setAnnouncement(t('announce.swapped', { from: languageName(toCode), to: language.name }))
         } else {
           setToCode(language.code)
-          setAnnouncement(`Output language: ${language.name}.`)
+          setAnnouncement(t('announce.output', { name: language.name }))
         }
         finishPicker(side)
-      }, [finishPicker, fromCode, languageName, toCode])
+      }, [finishPicker, fromCode, languageName, t, toCode])
 
       const swapLanguages = useCallback(() => {
         if (fromCode === toCode) return
@@ -861,8 +1381,8 @@ window.__ModuleLoader__.load({
         const previousTo = toCode
         setFromCode(previousTo)
         setToCode(previousFrom)
-        setAnnouncement(`Languages swapped: ${languageName(previousTo)} \u2192 ${languageName(previousFrom)}.`)
-      }, [fromCode, languageName, toCode])
+        setAnnouncement(t('announce.swapped', { from: languageName(previousTo), to: languageName(previousFrom) }))
+      }, [fromCode, languageName, t, toCode])
 
       const stop = useCallback(() => {
         if (abortRef.current === null) return
@@ -888,7 +1408,7 @@ window.__ModuleLoader__.load({
           })
           .catch(() => {
             if (!mountedRef.current) return
-            setAnnouncement('The history could not be cleared. Reloading the previous history.')
+            setAnnouncement(t('status.clearFailed'))
             fetch(apiUrl('history'), { headers: { accept: 'application/json' } })
               .then((response) => (response.ok ? response.json() : null))
               .then((data) => {
@@ -902,23 +1422,23 @@ window.__ModuleLoader__.load({
               })
               .catch(() => {})
           })
-      }, [])
+      }, [t])
 
       const copy = useCallback(async (item) => {
         try {
           await navigator.clipboard.writeText(item.translation)
           if (!mountedRef.current) return
           setCopiedId(item.id)
-          setAnnouncement('Translation copied.')
+          setAnnouncement(t('status.copied'))
           if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
           copyTimerRef.current = window.setTimeout(() => {
             if (mountedRef.current) setCopiedId((current) => (current === item.id ? null : current))
           }, 1600)
         } catch {
           // Clipboard access may be unavailable; the translation stays selectable.
-          if (mountedRef.current) setAnnouncement('Copy failed. Select the translation text to copy it.')
+          if (mountedRef.current) setAnnouncement(t('status.copyFailed'))
         }
-      }, [])
+      }, [t])
 
       const submit = useCallback(() => {
         if (abortRef.current !== null) return
@@ -928,10 +1448,10 @@ window.__ModuleLoader__.load({
       const onChange = useCallback((event) => setDraft(event.target.value), [])
 
       const onKeyDown = useCallback((event) => {
-        if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && abortRef.current === null && historyReady) {
-          event.preventDefault()
-          void send(draft, fromCode, toCode)
-        }
+        if (event.key !== 'Enter' || event.shiftKey || isComposingKey(event)) return
+        if (abortRef.current !== null || !historyReady || draft.trim().length === 0) return
+        event.preventDefault()
+        void send(draft, fromCode, toCode)
       }, [draft, fromCode, historyReady, send, toCode])
 
       const streaming = activeId !== null
@@ -944,12 +1464,12 @@ window.__ModuleLoader__.load({
           className: 'dt-language',
           'aria-haspopup': 'dialog',
           'aria-expanded': pickerSide === side,
-          'aria-label': `${side === 'from' ? 'Input' : 'Output'} language: ${language.name}. Click to change.`,
-          title: side === 'from' ? 'Change input language' : 'Change output language',
+          'aria-label': t(side === 'from' ? 'language.from.aria' : 'language.to.aria', { name: language.name }),
+          title: t(side === 'from' ? 'language.from.title' : 'language.to.title'),
           onClick: () => openPicker(side),
         },
           language.name,
-          h('span', { className: 'dt-language-caret', 'aria-hidden': true }, '\u25BE'),
+          h('span', { className: 'dt-language-caret', 'aria-hidden': true }, '▾'),
         ),
         pickerSide === side
           ? h(LanguagePicker, {
@@ -961,39 +1481,40 @@ window.__ModuleLoader__.load({
               anchorRef: ref,
               catalogUnavailable: languageCatalogError,
               onRetryLanguages: retryLanguages,
+              t,
             })
           : null,
       )
 
-      return h('section', { className: 'dt-page', 'aria-label': 'Translator' },
+      return h('section', { className: 'dt-page', 'aria-label': t('title') },
         h('style', null, CSS),
         h('header', { className: 'dt-header' },
           h('div', { className: 'dt-header-title' },
-            h('h1', { className: 'dt-title' }, 'Translator'),
-            h('div', { className: 'dt-language-pair', role: 'group', 'aria-label': 'Translation languages' },
+            h('h1', { className: 'dt-title' }, t('title')),
+            h('div', { className: 'dt-language-pair', role: 'group', 'aria-label': t('languages.group') },
               languageButton('from', sourceLanguage, fromButtonRef),
               h('button', {
                 type: 'button',
                 className: 'dt-swap',
-                title: 'Swap languages',
-                'aria-label': 'Swap input and output languages',
+                title: t('swap.title'),
+                'aria-label': t('swap.aria'),
                 disabled: fromCode === toCode,
                 onClick: swapLanguages,
-              }, h('span', { 'aria-hidden': true }, '\u21C4')),
+              }, h('span', { 'aria-hidden': true }, '⇄')),
               languageButton('to', targetLanguage, toButtonRef),
             ),
           ),
           items.length > 0
             ? h('div', { className: 'dt-header-actions' },
-                h('span', { className: 'dt-count', title: 'Rolling history limit' }, `${completedCount} / ${maxHistory}`),
-                h('button', { type: 'button', className: 'dt-clear', onClick: clear }, 'Clear'),
+                h('span', { className: 'dt-count', title: t('history.limit') }, `${completedCount} / ${maxHistory}`),
+                h('button', { type: 'button', className: 'dt-clear', onClick: clear }, t('clear')),
               )
             : null,
         ),
         h('div', { className: 'dt-scroll', ref: scrollRef, onScroll: handleScroll },
           items.length === 0
-            ? h(EmptyState, { sourceLanguage, targetLanguage })
-            : h('div', { className: 'dt-column', role: 'log', 'aria-label': 'Translations' },
+            ? h(EmptyState, { sourceLanguage, targetLanguage, t })
+            : h('div', { className: 'dt-column', role: 'log', 'aria-label': t('log.label') },
                 items.map((item) => h(Exchange, {
                   key: item.id,
                   item,
@@ -1002,6 +1523,7 @@ window.__ModuleLoader__.load({
                   onRetry: retry,
                   retryDisabled: streaming,
                   languageName,
+                  t,
                 })),
               ),
         ),
@@ -1015,9 +1537,9 @@ window.__ModuleLoader__.load({
               onKeyDown,
               dir: 'auto',
               lang: sourceLanguage.code,
-              placeholder: `Write in ${sourceLanguage.name}\u2026`,
+              placeholder: t('input.placeholder', { name: sourceLanguage.name }),
               rows: 1,
-              'aria-label': 'Text to translate',
+              'aria-label': t('input.label'),
               spellCheck: false,
               autoFocus: typeof window !== 'undefined' && typeof window.matchMedia === 'function'
                 ? window.matchMedia('(pointer: fine)').matches
@@ -1025,34 +1547,37 @@ window.__ModuleLoader__.load({
             }),
             streaming
               ? h('button', {
-                  type: 'button', className: 'dt-send', 'aria-label': 'Stop translation', title: 'Stop', onClick: stop,
+                  type: 'button', className: 'dt-send', 'aria-label': t('stop.label'), title: t('stop.title'), onClick: stop,
                 }, h(StopIcon))
               : h('button', {
-                  type: 'button', className: 'dt-send', 'aria-label': 'Translate', title: 'Translate', disabled: !canSend, onClick: submit,
+                  type: 'button', className: 'dt-send', 'aria-label': t('send.label'), title: t('send.title'), disabled: !canSend, onClick: submit,
                 }, h(SendIcon)),
           ),
           h('p', { className: 'dt-hint' }, streaming
-            ? 'Translating\u2026'
+            ? t('hint.translating')
             : historyReady
-              ? 'Enter to translate \u00B7 Shift+Enter for a new line'
-              : 'Loading history\u2026'),
+              ? t('hint.enter')
+              : t('hint.loading')),
         ),
         h('span', { className: 'dt-sr', role: 'status', 'aria-live': 'polite' }, announcement),
       )
     }
 
     return {
-      inject: ['slots'],
+      inject: ['slots', 'locale'],
       apply(ctx) {
+        ctx.effect(() => ctx.locale.register(LOCALE_NS, MESSAGES), 'dsh-translator: locale dictionaries')
+        const t = ctx.locale.bind(LOCALE_NS)
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist',
           id: 'translator',
           order: 25,
-          label: () => 'Translator',
+          label: () => t('title'),
         }, TranslatorIcon))
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',
           key: 'translator',
+          locale: LOCALE_NS,
         }, TranslatorPage))
       },
     }
