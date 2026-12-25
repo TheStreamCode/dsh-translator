@@ -51,6 +51,7 @@
     "locale/*.json",
     "icon.svg",
     "assets/cover.webp",
+    "docs",
     "scripts",
     "tests",
     ".github",
