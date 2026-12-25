@@ -46,10 +46,11 @@ const requiredFiles = [
   'index.js', 'client.js', 'lib/languages.js', 'cordis.patch.yml', 'icon.svg', 'locale/en.json',
   ...localeIds.filter((id) => id !== 'en').map((id) => `locale/${id}.json`),
   'README.md', 'LICENSE', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
+  'CODE_OF_CONDUCT.md', 'SUPPORT.md', 'AGENTS.md', 'TRADEMARKS.md', '.editorconfig', 'docs/REFERENCE.md',
   'scripts/check.mjs', 'tests/client.test.mjs', 'tests/client-state.test.mjs', 'tests/host.test.mjs',
   'tests/host-edge.test.mjs',
-  '.github/workflows/publish.yml',
-  '.github/workflows/ci.yml', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/pull_request_template.md',
+  '.github/CODEOWNERS', '.github/FUNDING.yml', '.github/workflows/publish.yml',
+  '.github/workflows/ci.yml', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/ISSUE_TEMPLATE/feature_request.yml', '.github/PULL_REQUEST_TEMPLATE.md',
 ]
 for (const file of requiredFiles) assert.ok(existsSync(path.join(ROOT, file)), `required file ${file}`)
 assert.ok(pkg.files.includes('.github'), 'npm tarball includes the check fixtures under .github')
@@ -118,6 +119,16 @@ assert.match(readme, /^\[!\[CI\]\(https:\/\/github\.com\/TheStreamCode\/dsh-tran
 assert.match(readme, /^\[!\[License: MIT\]\(https:\/\/img\.shields\.io\/badge\/license-MIT-4d6bfe\.svg\)\]\(LICENSE\)$/m)
 for (const link of ['CONTRIBUTING.md', 'CHANGELOG.md', 'SECURITY.md']) assert.ok(readme.includes(link), `README links ${link}`)
 assert.match(readme, /unofficial community plugin/i)
+assert.match(readme, /^\[!\[npm\]\(https:\/\/img\.shields\.io\/npm\/v\/@thestreamcode\/dsh-translator\)\]\(https:\/\/www\.npmjs\.com\/package\/@thestreamcode\/dsh-translator\)$/m)
+for (const heading of ['Install', 'Quick start', 'Features', 'Requirements and compatibility', 'Configuration', 'Privacy and security', 'Troubleshooting', 'Development', 'Support', 'Contributing', 'License']) {
+  assert.ok(readme.includes(`## ${heading}`), `README section: ${heading}`)
+}
+assert.ok(readme.includes('docs/REFERENCE.md'), 'README links the detailed reference')
+assert.ok(readme.includes('Maintained by Michael Gasperini (Mikesoft).'), 'README maintainer footer')
+const readmeWords = readme.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length
+assert.ok(readmeWords <= 1200, `README length ${readmeWords} words within the 1200-word plugin limit`)
+assert.equal(read('.github/CODEOWNERS').trim(), '* @TheStreamCode')
+for (const file of ['CODE_OF_CONDUCT.md', 'SUPPORT.md', 'AGENTS.md', 'TRADEMARKS.md', 'docs/REFERENCE.md']) assert.ok(read(file).trim().length > 0, `${file} is not empty`)
 
 const workflow = read('.github/workflows/ci.yml')
 assert.match(workflow, /permissions:\s*\n\s+contents: read/)
@@ -125,7 +136,7 @@ assert.match(workflow, /node scripts\/check\.mjs/)
 assert.match(workflow, /node --test/)
 
 const license = read('LICENSE')
-assert.match(license, /^MIT License\n\nCopyright \(c\) 2026 Michael Gasperini\n/)
+assert.match(license, /^MIT License\n\nCopyright \(c\) 2026 Michael Gasperini \(Mikesoft\)\n/)
 
 console.log(`Manifest OK: ${pkg.name}@${pkg.version}, DSH ${pkg.engines.dsh}`)
 console.log(`Checked ${requiredFiles.length} required files and ${pkg.files.length} package entries.`)
