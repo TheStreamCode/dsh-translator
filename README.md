@@ -50,9 +50,9 @@ For local development, pick this folder from disk in **Add plugin**. Local-folde
 
 ## Requirements and compatibility
 
-- DeepSeek Harness `0.3.0-rc.4` (0.3.x); the package declares `engines.dsh: "^0.3.0-rc.4"`.
+- DeepSeek Harness `0.4.0-rc.1` (0.4.x); the package declares `engines.dsh: "^0.4.0-rc.1"`.
 - Node.js 24 or newer; there are no runtime dependencies and no build step.
-- Verified in DSH Desktop on Windows 11. Other hosts and platforms have not been verified.
+- Verified in DSH `0.4.0-rc.1` Web on Windows 11. Other hosts and platforms have not been verified.
 - Translation depends on the active default model route being configured and reachable. The model provider receives the submitted text.
 
 ## Configuration

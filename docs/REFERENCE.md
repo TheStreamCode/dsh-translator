@@ -9,7 +9,7 @@ For install, configuration and troubleshooting, see the [README](../README.md).
 | --- | --- |
 | Package | `@thestreamcode/dsh-translator` |
 | Type | DeepSeek Harness Host + Client plugin bundle |
-| Verified with | DSH `0.3.0-rc.4` Desktop on Windows 11 |
+| Verified with | DSH `0.4.0-rc.1` Web on Windows 11 |
 | Languages | 187 selectable languages: every ISO 639-1 code plus Cantonese, Filipino and Chinese (Traditional) |
 | Interface locales | Follows DSH: English, Chinese, Japanese, Spanish, French, German, Russian, Portuguese |
 | Default pair | Chinese (`zh`) to English (`en`) |
